@@ -4,6 +4,12 @@ Working task list for **IRONSIGHT**. Read this at the start of a work session an
 
 ---
 
+## Security audit 2026-12-06
+
+- [x] ✅ 2026-12-06 Security audit 2026-12-06: `next.config.ts` security headers (CSP with inline scripts allowed for Next hydration, nosniff, X-Frame-Options DENY + frame-ancestors, Referrer-Policy) and `poweredByHeader: false`.
+- [x] ✅ 2026-12-06 Security audit 2026-12-06: link-check `issues: write` moved to the job; lychee-action and create-issue-from-file pinned to commit SHAs.
+- [ ] Nonce-based CSP (drop `'unsafe-inline'` from script-src) needs middleware + dynamic rendering; only worth it if the app is ever hosted.
+
 ## Community backlog (2026-10-27)
 
 - [x] 2026-10-31 Patrick ordered every open PR cleared: #32 #41 #43 landed on main, #1 #2 #20 #42 closed with reasons.
