@@ -30,7 +30,7 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@types/leaflet": "^1.9.22",
+    "@types/leaflet": "^1.9.23",
     "@xmldom/xmldom": "^0.9.12",
     "leaflet": "^1.9.4",
     "next": "^16.4.6",
@@ -41,16 +41,16 @@
     "world-atlas": "^2.0.2"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^24.19.2",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/topojson-client": "^3.1.5",
     "@types/topojson-specification": "^1.0.5",
     "@typescript/native": "npm:typescript@^7.0.2",
-    "eslint": "^10.14.0",
+    "eslint": "^10.16.0",
     "eslint-config-next": "16.4.6",
-    "postcss": "^8.5.32",
+    "postcss": "^8.5.34",
     "tailwindcss": "^4.3.3",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
