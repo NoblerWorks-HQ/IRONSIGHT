@@ -7,7 +7,7 @@ a{color:inherit}
 header.top{border-bottom:1px solid var(--line)}
 header.top .wrap{display:flex;justify-content:space-between;align-items:center;height:56px}
 .brand{font:700 15px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;text-decoration:none}
-nav a{margin-left:20px;color:var(--muted);text-decoration:none;font-size:14px}
+nav a{margin-left:20px;color:var(--muted);text-decoration:none;font-size:14px;white-space:nowrap}
 nav a:hover{color:var(--text)}
 .hero{padding:72px 0 40px;text-align:center}
 .hero h1{font:800 clamp(40px,9vw,80px)/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;margin:0 0 20px}
@@ -40,7 +40,7 @@ p.note{color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:32px 0;color:var(--muted);font-size:14px;text-align:center}
 footer a{color:var(--text)}
 footer p{margin:6px auto;max-width:720px}
-@media (max-width:560px){nav a{margin-left:12px}.hero{padding-top:48px}}
+@media (max-width:640px){header.top .wrap{flex-wrap:wrap;height:auto;padding-top:14px;padding-bottom:10px;row-gap:10px}header.top nav{width:100%;display:flex;gap:20px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}header.top nav::-webkit-scrollbar{display:none}nav a{margin-left:0}.hero{padding-top:48px}}
 @media (prefers-color-scheme:light){:root{--bg:#f7f9fb;--panel:#fff;--line:#d9e0e7;--text:#10161d;--muted:#566370;--accent:#d3281a;--ok:#1b8a52}}
 .skip{position:absolute;left:-9999px;top:8px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:6px;z-index:10}
 .skip:focus{left:8px}
