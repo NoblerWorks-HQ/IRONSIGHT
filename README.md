@@ -90,7 +90,7 @@ Full feature list and the API route table: [docs/FEATURES.md](docs/FEATURES.md).
 | IODA | Country internet outages | Georgia Tech | Free, no key |
 | adsb.lol | Military aircraft ADS-B tracking | Community ADS-B network | Free, no key |
 | Tzeva Adom | Israeli missile/rocket/drone alerts | Community mirror of Pikud HaOref | Free, no key |
-| alerts.com.ua | Ukrainian oblast air-raid alerts (EN names) | alerts.com.ua | Free, no key |
+| Ubilling | Ukrainian oblast air-raid alerts | ubilling.net.ua | Free, no key |
 | Neptun | Ukraine real-time drone/missile/KAB tracks | neptun.in.ua | Free, no key |
 | Google News RSS | Keyword/location-scoped news aggregation | Google | Free, no key |
 | Google Translate | Hebrew/Arabic/Farsi + Ukrainian/Russian translation | Google (unofficial) | Free, no key |
@@ -147,7 +147,7 @@ IDF Official, Rocket Alert, Alert Israel, Times of Israel, Abu Ali Express, OSIN
 
 | Feed | Interval |
 |------|----------|
-| Air-raid alerts (Pikud HaOref / alerts.com.ua) | 15 seconds |
+| Air-raid alerts (Pikud HaOref / Ubilling) | 15 seconds |
 | Drone / missile tracker (Neptun) | 20 seconds |
 | Telegram channels | 60 seconds |
 | Regional threat monitor | 60 seconds |
@@ -213,7 +213,7 @@ Each conflict is a config object under `src/lib/conflicts/` describing everythin
 IRONSIGHT is a **viewer**, not a data owner. Every feed, dataset, headline, alert, track, tile, and post surfaced by this dashboard is the property of its respective provider and is used here, unmodified in substance, purely to point back to the original source. We claim **no ownership or credit** for any third-party data or open-source project listed below, and we are grateful to the people and communities who make them freely available:
 
 - **News:** the news organizations and wire services listed above, via their public RSS feeds
-- **Air-raid alerts:** [Pikud HaOref](https://www.oref.org.il/) via the community Tzeva Adom mirror; Ukrainian oblast alerts via [alerts.com.ua](https://alerts.com.ua/api/states)
+- **Air-raid alerts:** [Pikud HaOref](https://www.oref.org.il/) via the community Tzeva Adom mirror; Ukrainian oblast alerts via the [Ubilling air-raid API](https://wiki.ubilling.net.ua/doku.php?id=aerialalertsapi)
 - **Drone / missile tracking:** [Neptun](https://neptun.in.ua/) (neptun.in.ua)
 - **Aircraft:** [adsb.lol](https://www.adsb.lol) community ADS-B network
 - **Satellite thermal:** [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/)

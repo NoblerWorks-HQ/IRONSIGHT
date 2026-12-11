@@ -23,7 +23,7 @@ Every panel and map layer polls a Next API route through `useConflictFeed` ([src
 
 ## Alerts and threats
 
-- **Air-raid alert status** - active sirens: Israeli Home Front Command alerts via the Tzeva Adom mirror (Hebrew translated by dictionary, then Google Translate), or Ukrainian oblast air-raid alerts via alerts.com.ua. Alerts stay visible for 90 seconds after they clear upstream; categorized as missile, rocket, drone, mortar, infiltration, earthquake, tsunami, hazmat or generic alert. Optional audio cue (Web Audio, no sound files) with a preview ping when enabled. Polls every 15 s. [src/components/panels/AlertsPanel.tsx](../src/components/panels/AlertsPanel.tsx), [src/app/api/alerts/route.ts](../src/app/api/alerts/route.ts), [src/lib/generateAlert.ts](../src/lib/generateAlert.ts)
+- **Air-raid alert status** - active sirens: Israeli Home Front Command alerts via the Tzeva Adom mirror (Hebrew translated by dictionary, then Google Translate), or Ukrainian oblast air-raid alerts via the Ubilling API (Luhansk and Sevastopol, under a standing alert since 2022, are left out). Data that is stale, incomplete or not moving shows as SIREN FEED UNAVAILABLE. Alerts stay visible for 90 seconds after they clear upstream; the missile-arc animation is Iran / Israel only, since Russia / Ukraine has live tracks; categorized as missile, rocket, drone, mortar, infiltration, earthquake, tsunami, hazmat or generic alert. Optional audio cue (Web Audio, no sound files) with a preview ping when enabled. Polls every 15 s. [src/components/panels/AlertsPanel.tsx](../src/components/panels/AlertsPanel.tsx), [src/app/api/alerts/route.ts](../src/app/api/alerts/route.ts), [src/lib/generateAlert.ts](../src/lib/generateAlert.ts)
 - **Live drone / missile tracker** (Russia / Ukraine only) - Neptun tracks classified as Shahed drone, recon UAV, ballistic missile, guided bomb (KAB), cruise missile, launch / takeoff or air threat, with heading, count, confidence, a trail of up to 20 positions and a ballistic-threat flag; Ukrainian text translated to English (cached). Iran / Israel returns an empty list. Polls every 20 s. [src/app/api/drones/route.ts](../src/app/api/drones/route.ts)
 - **Regional threat monitor** - per-country Google News headlines for the theater's neighbours, each headline scored critical / high / medium / low by keyword, and each country given a level (CRITICAL, ALERT, MONITORING, CLEAR) from the last 12 hours; most active first. Polls every 60 s. [src/components/panels/RegionalAlertsPanel.tsx](../src/components/panels/RegionalAlertsPanel.tsx), [src/app/api/regional-alerts/route.ts](../src/app/api/regional-alerts/route.ts)
 
@@ -40,7 +40,7 @@ Every panel and map layer polls a Next API route through `useConflictFeed` ([src
 - **Naval tracker** - a curated, static list of vessels in each theater config (no live AIS feed). Each vessel shows the date of the public report that placed it ("as of Dec 7, 2026", linked from the map popup) or "date unknown"; undated or 30+ day old positions are amber in the panel and dimmed on the map. US Navy entries come from the USNI Fleet Tracker, which names only the sea area, so the exact point is approximate. [src/components/panels/NavalPanel.tsx](../src/components/panels/NavalPanel.tsx), [src/lib/ships.ts](../src/lib/ships.ts), [src/app/api/ships/route.ts](../src/app/api/ships/route.ts)
 - **Shipping lanes** - IMF PortWatch daily transits (Hormuz, Bab el-Mandeb, Suez; or Bosporus, Kerch): 7-day average vs the same week last year, with the newest published day (about 4 days behind). AIS-based, so ships running dark are missed. Polls every hour. [src/components/panels/ChokepointsPanel.tsx](../src/components/panels/ChokepointsPanel.tsx), [src/lib/chokepoints.ts](../src/lib/chokepoints.ts)
 - **Internet status** - IODA (Georgia Tech) reachability per country: responding hosts and announced BGP routes as a share of the 7-day median, rated NORMAL (95%+), DEGRADED, OUTAGE (under 80%) or BLACKOUT (under 50%) by the worse of the two. A shutdown longer than a few days becomes the baseline. Polls every 10 min. [src/components/panels/ConnectivityPanel.tsx](../src/components/panels/ConnectivityPanel.tsx), [src/lib/connectivity.ts](../src/lib/connectivity.ts)
-- **Satellite thermal detect** - NASA FIRMS VIIRS 24-hour global fire CSV (NOAA-20, falling back to NOAA-21) filtered to the theater bounding box, top 100 by fire radiative power, with intensity (low to extreme) and a "possible explosion" flag for very high FRP and brightness. Polls every 10 min. [src/components/panels/SatellitePanel.tsx](../src/components/panels/SatellitePanel.tsx), [src/app/api/fires/route.ts](../src/app/api/fires/route.ts)
+- **Satellite thermal detect** - NASA FIRMS VIIRS 24-hour global fire CSV (NOAA-20, falling back to NOAA-21) filtered to the theater bounding box, with intensity (low to extreme); lists new heat first, then the 100 strongest. NEW HEAT marks night-time detections of 5 MW or more with nothing within about 3 km earlier in the past week (compared with the FIRMS 7-day file, refreshed every 6 h), which filters out gas flares and industry. It means a new fire, not a confirmed strike: brief blasts are missed, and cloud hides many. Polls every 10 min. [src/components/panels/SatellitePanel.tsx](../src/components/panels/SatellitePanel.tsx), [src/app/api/fires/route.ts](../src/app/api/fires/route.ts)
 
 ## Markets
 
@@ -55,7 +55,7 @@ One Next route per upstream feed, under `src/app/api/<name>/route.ts`, all `GET`
 
 | Route | Upstream | Per theater | Used by | Client poll |
 |---|---|---|---|---|
-| `api/alerts` | Tzeva Adom (`api.tzevaadom.co.il`) or alerts.com.ua | yes | AlertsPanel, map | 15 s |
+| `api/alerts` | Tzeva Adom (`api.tzevaadom.co.il`) or Ubilling (`ubilling.net.ua/aerialalerts`) | yes | AlertsPanel, map | 15 s |
 | `api/chokepoints` | IMF PortWatch (ArcGIS), cached 1 h | yes | ChokepointsPanel, threat level | 1 h |
 | `api/conflicts` | Google News RSS | yes | ConflictFeed, map | 3 min |
 | `api/connectivity` | IODA v2, cached 10 min | yes | ConnectivityPanel, threat level | 10 min |
@@ -71,8 +71,3 @@ One Next route per upstream feed, under `src/app/api/<name>/route.ts`, all `GET`
 | `api/ships` | None - static list in the theater config | yes | NavalPanel, map | 5 min |
 | `api/strikes` | Google News RSS | yes | StrikesPanel, map | 2 min |
 | `api/telegram` | Telegram public embed pages (`t.me/<channel>/<id>?embed=1`), Google Translate | yes | TelegramPanel, map | 60 s |
-
-## Known mismatches in the code (not fixed here)
-
-- The "possible explosion" flag in `api/fires` can never be set: it needs brightness over 380 K and the sensor tops out at 367 K.
-- `api/alerts` for Russia / Ukraine returns no alerts while alerts.com.ua is frozen (since 2026-11-07); the panel says the feed is unavailable.

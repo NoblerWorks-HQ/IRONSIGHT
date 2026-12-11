@@ -9,8 +9,8 @@ Working task list for **IRONSIGHT**. Read this at the start of a work session an
 Ideas and public sources only: koala73/worldmonitor is AGPL-3.0 and this repo is MIT, so never copy its code.
 
 - [x] 2026-12-10 Naval report dates, computed threat level, shipping lanes, internet status, dead-feed handling, theater-switch race.
-- [ ] 2026-12-17: replace the frozen alerts.com.ua siren feed. `ubilling.net.ua/aerialalerts/` answered live with no key on 12-10 (Ukrainian oblast names); check its terms first.
-- [ ] low - "Possible explosion" flag (`src/app/api/fires/route.ts`) never fires: needs > 380 K, sensor caps at 367 K. Gulf gas flares also hit the cap, so a lower threshold alone would mislabel them.
+- [x] 2026-12-10 Siren feed moved from the frozen alerts.com.ua to Ubilling (docs allow free keyless use, max 2 requests a second, informational only).
+- [x] 2026-12-10 "Possible explosion" flag replaced by NEW HEAT (`src/lib/fires.ts`).
 - [ ] low - The non-US vessels (8 Iran / Israel, 11 Russia / Ukraine) still have no report date; add `reportedAt` + `sourceUrl` when a source is found.
 - [ ] low - GPS jamming layer (gpsjam.org) and Ukraine front line (DeepState): ask about reuse terms before building.
 

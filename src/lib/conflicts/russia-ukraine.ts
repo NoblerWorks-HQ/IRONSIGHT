@@ -2,8 +2,8 @@ import type { ConflictConfig } from './types';
 
 // Russia / Ukraine theater.
 // Mirrors the structure of the Iran/Israel config with Eastern-Europe data.
-// Alert feed uses the free alerts.com.ua oblast air-raid API (English names),
-// so no translation layer is needed. Telegram/naval sets are curated OSINT
+// Alert feed uses the free Ubilling oblast air-raid API; region names are
+// translated in src/lib/ukraineAlerts.ts. Telegram/naval sets are curated OSINT
 // starting points — edit freely.
 
 // The US Navy entries below come from this weekly report, which names the sea
@@ -102,7 +102,7 @@ export const russiaUkraine: ConflictConfig = {
       ['transnistria', 'Transnistria'],
     ],
 
-    // Keyed by lowercased alerts.com.ua name_en (oblast admin-center coordinates)
+    // Keyed by the lowercased English name from src/lib/ukraineAlerts.ts (oblast admin-center coordinates)
     alertCities: {
       'vinnytsia oblast': [49.23, 28.48], 'volyn oblast': [50.75, 25.34],
       'dnipropetrovsk oblast': [48.46, 35.05], 'donetsk oblast': [48.02, 37.80],
@@ -377,7 +377,7 @@ export const russiaUkraine: ConflictConfig = {
       { code: 'MD', name: 'Moldova', flag: '🇲🇩' },
     ],
 
-    alertProvider: 'alertsua',
+    alertProvider: 'ubilling',
     droneProvider: 'neptun',
   },
 };

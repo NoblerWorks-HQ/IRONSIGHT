@@ -87,8 +87,8 @@ export function assessThreat(input: ThreatInputs, now: number = Date.now()): Thr
     } : null);
   }
 
-  // Satellite heat is left out on purpose: around the Gulf the strongest
-  // readings are oilfield gas flares, which look the same as a strike.
+  // Satellite heat is left out on purpose: even the "new heat" flag (lib/fires.ts)
+  // only means a new fire, and cloud hides most of them in a Ukrainian winter.
 
   // Worst chokepoint against the same week last year. The first 15% is normal variation.
   const worstLane = (input.chokepoints?.chokepoints ?? [])

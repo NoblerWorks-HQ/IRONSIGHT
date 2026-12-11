@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { fetchWithTimeout } from '@/lib/fetcher';
 import { translateHebrew, translateCities, isHebrew, translateFreeText, CITY_TRANSLATIONS } from '@/lib/hebrew';
 import { getConflictFromRequest } from '@/lib/conflicts';
+import { parseUkraineAlerts } from '@/lib/ukraineAlerts';
 import type { AlertEvent } from '@/lib/types/api';
 
 export const dynamic = 'force-dynamic';
@@ -10,11 +11,11 @@ export const dynamic = 'force-dynamic';
 // Sticky alert cache — keep alerts visible for 90 seconds after they clear from the API.
 // Cached per conflict so switching theaters doesn't leak stale alerts.
 const STICKY_DURATION = 90_000; // 90 seconds
-const stickyByConflict: Record<string, (AlertEvent & { firstSeen: number })[]> = {};
+const stickyByConflict: Record<string, (AlertEvent & { lastSeen: number })[]> = {};
 
 // Air-raid alerts. Provider depends on the active conflict:
 //  - tzevaadom: Israeli Home Front Command (Pikud HaOref) real-time alerts
-//  - alertsua:  Ukrainian oblast air-raid alerts via free alerts.com.ua API
+//  - ubilling:  Ukrainian oblast air-raid alerts via the free Ubilling API
 // Empty array = no active alerts (which is good)
 export async function GET(req: Request) {
   const { key, client, server } = getConflictFromRequest(req);
@@ -22,7 +23,7 @@ export async function GET(req: Request) {
   let stickyAlerts = stickyByConflict[key] || [];
 
   const { alerts, ok: sourceOk } =
-    server.alertProvider === 'alertsua'
+    server.alertProvider === 'ubilling'
       ? await fetchUkraineAlerts(sourceLabel)
       : await fetchTzevaAdomAlerts(sourceLabel);
 
@@ -30,13 +31,13 @@ export async function GET(req: Request) {
   const now = Date.now();
   for (const alert of alerts) {
     const exists = stickyAlerts.find(s => s.threatOriginal === alert.threatOriginal && s.locationsOriginal.join() === alert.locationsOriginal.join());
-    if (!exists) {
-      stickyAlerts.push({ ...alert, firstSeen: now });
-    }
+    if (exists) exists.lastSeen = now;
+    else stickyAlerts.push({ ...alert, lastSeen: now });
   }
 
-  // Remove alerts older than 90 seconds
-  stickyAlerts = stickyAlerts.filter(s => now - s.firstSeen < STICKY_DURATION);
+  // Remove alerts 90 seconds after they were last live. Counting from the first
+  // sighting made a long alert blink to CLEAR and sound the alarm again.
+  stickyAlerts = stickyAlerts.filter(s => now - s.lastSeen < STICKY_DURATION);
   stickyByConflict[key] = stickyAlerts;
 
   // Mark alerts that are no longer live from the API as clearing
@@ -127,53 +128,46 @@ async function fetchTzevaAdomAlerts(sourceLabel: string): Promise<ProviderResult
   return { alerts, ok };
 }
 
-const ALERTS_UA_MAX_AGE = 6 * 3_600_000;
+// --- Provider: Ukrainian oblast air-raid alerts via the Ubilling API (free, no key) ---
+// The API allows 2 requests a second per host, and the map, the panel and every
+// open tab poll this route, so they share one answer for a few seconds.
+const UA_SHARE_MS = 5_000;
+let uaShared: { at: number; result: Promise<ProviderResult> } | null = null;
 
-// --- Provider: Ukrainian oblast air-raid alerts via alerts.com.ua (free, English names) ---
-async function fetchUkraineAlerts(sourceLabel: string): Promise<ProviderResult> {
-  const alerts: AlertEvent[] = [];
-  let ok = false;
+function fetchUkraineAlerts(sourceLabel: string): Promise<ProviderResult> {
+  if (!uaShared || Date.now() - uaShared.at > UA_SHARE_MS) {
+    uaShared = { at: Date.now(), result: requestUkraineAlerts(sourceLabel) };
+  }
+  return uaShared.result;
+}
+
+async function requestUkraineAlerts(sourceLabel: string): Promise<ProviderResult> {
   try {
-    const res = await fetchWithTimeout('https://alerts.com.ua/api/states', {
+    const res = await fetchWithTimeout('https://ubilling.net.ua/aerialalerts/', {
       timeout: 12000,
       headers: { 'User-Agent': 'IronSight/1.0', 'Accept': 'application/json' },
     });
-    if (res.ok) {
-      const data = await res.json();
-      // This API has frozen for weeks while still answering 200, which showed
-      // month-old alerts as live. Old or undated data is a failure, not a state.
-      const age = Date.now() - Date.parse(data?.last_update);
-      ok = Array.isArray(data?.states) && age < ALERTS_UA_MAX_AGE;
-      if (!ok) console.error(`alerts.com.ua data is stale or invalid (last_update ${data?.last_update})`);
-      const states: AlertsUaState[] = ok ? data.states : [];
-      states.filter(s => s.alert).forEach((s, i) => {
-        const name = s.name_en || s.name || 'Unknown';
-        alerts.push({
-          id: `ua-${s.id ?? i}-${Date.now()}`,
-          time: s.changed || new Date().toISOString(),
-          type: 'ALERT',
-          threat: 'Air Raid Alert',
-          threatOriginal: `ua-${s.id ?? name}`,
-          locations: [name],
-          locationsOriginal: [name],
-          source: sourceLabel,
-          active: true,
-        });
-      });
-    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const regions = parseUkraineAlerts(await res.json());
+    if (!regions) throw new Error('data is stale or has an unexpected shape');
+    return {
+      ok: true,
+      alerts: regions.map(r => ({
+        id: `ua-${r.name}-${r.since}`,
+        time: r.since,
+        type: 'ALERT',
+        threat: 'Air Raid Alert',
+        threatOriginal: `ua-${r.nameOriginal}`,
+        locations: [r.name],
+        locationsOriginal: [r.nameOriginal],
+        source: sourceLabel,
+        active: true,
+      })),
+    };
   } catch (err) {
-    const isTimeout = err instanceof Error && (err.message.includes('Timeout') || (err as NodeJS.ErrnoException).code === 'UND_ERR_CONNECT_TIMEOUT');
-    if (!isTimeout) console.error('alerts.com.ua fetch error:', err);
+    console.error('Ukraine alert feed error:', err);
+    return { alerts: [], ok: false };
   }
-  return { alerts, ok };
-}
-
-interface AlertsUaState {
-  id?: number;
-  name?: string;
-  name_en?: string;
-  alert?: boolean;
-  changed?: string;
 }
 
 interface TzevaAdomAlert {

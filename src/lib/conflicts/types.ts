@@ -185,7 +185,7 @@ export interface ServerConfig {
   connectivityCountries: { code: string; name: string; flag: string }[];
 
   // alerts route: which provider drives the air-raid feed
-  alertProvider: 'tzevaadom' | 'alertsua';
+  alertProvider: 'tzevaadom' | 'ubilling';
 
   // drones route: real-time drone/missile track provider (undefined = none)
   droneProvider?: 'neptun';

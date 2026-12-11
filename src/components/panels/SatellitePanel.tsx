@@ -13,13 +13,13 @@ interface FireEvent {
   intensity: 'low' | 'medium' | 'high' | 'extreme';
   datetime: string;
   daynight: string;
-  possibleExplosion: boolean;
+  newHeat: boolean;
 }
 
 interface FIRMSData {
   total: number;
   highIntensity: number;
-  possibleExplosions: number;
+  newHeat: number | null; // null = no history to compare with
   events: FireEvent[];
   source: string;
   error?: string;
@@ -44,6 +44,7 @@ export default function SatellitePanel() {
   const { config } = useConflict();
   const { regionBoxes, defaultRegion } = config.client;
   const { data, loading } = useConflictFeed<FIRMSData>('/api/fires', 600000); // 10 min refresh
+  const live = data && !data.error ? data : null;
 
   return (
     <div className="panel h-full flex flex-col">
@@ -58,16 +59,16 @@ export default function SatellitePanel() {
       {/* Summary stats */}
       <div className="flex items-center gap-3 px-3 py-1.5 border-b border-(--border-color) bg-(--bg-panel-header)">
         <div className="text-center">
-          <div className="text-sm font-bold text-(--text-primary)">{data?.total || 0}</div>
+          <div className="text-sm font-bold text-(--text-primary)">{live ? live.total : '--'}</div>
           <div className="text-[8px] text-(--text-secondary)">HOTSPOTS</div>
         </div>
         <div className="text-center">
-          <div className="text-sm font-bold" style={{ color: 'var(--orange)' }}>{data?.highIntensity || 0}</div>
+          <div className="text-sm font-bold" style={{ color: 'var(--orange)' }}>{live ? live.highIntensity : '--'}</div>
           <div className="text-[8px] text-(--text-secondary)">HIGH INT</div>
         </div>
-        <div className="text-center">
-          <div className="text-sm font-bold text-(--red)">{data?.possibleExplosions || 0}</div>
-          <div className="text-[8px] text-(--text-secondary)">FLAGGED</div>
+        <div className="text-center" title="Night-time heat of 5 MW or more where nothing burned earlier in the week. A new fire, not a confirmed strike.">
+          <div className="text-sm font-bold text-(--red)">{live ? live.newHeat ?? 'n/a' : '--'}</div>
+          <div className="text-[8px] text-(--text-secondary)">NEW HEAT</div>
         </div>
       </div>
 
@@ -78,21 +79,21 @@ export default function SatellitePanel() {
               <div key={i} className="loading-shimmer h-10 rounded-sm" />
             ))}
           </div>
-        ) : !data || data.error ? (
+        ) : !live ? (
           <div className="p-4 text-center text-(--amber) text-xs">
             NASA FIRMS unavailable
           </div>
-        ) : data.events.length === 0 ? (
+        ) : live.events.length === 0 ? (
           <div className="p-4 text-center text-(--text-secondary) text-xs">
             No thermal anomalies detected in region
           </div>
         ) : (
-          data.events.slice(0, 30).map((event, i) => {
+          live.events.slice(0, 30).map((event, i) => {
             const region = getRegion(event.lat, event.lon, regionBoxes, defaultRegion);
             return (
               <div
                 key={i}
-                className={`data-row flex items-center gap-2 ${event.possibleExplosion ? 'bg-red-900/10' : ''}`}
+                className={`data-row flex items-center gap-2 ${event.newHeat ? 'bg-red-900/10' : ''}`}
               >
                 <div
                   className="w-2 h-2 rounded-full shrink-0"
@@ -101,9 +102,9 @@ export default function SatellitePanel() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] font-medium">{region}</span>
-                    {event.possibleExplosion && (
+                    {event.newHeat && (
                       <span className="text-[8px] font-bold px-1 py-0.5 rounded-sm bg-red-900/30 text-(--red)">
-                        FLAGGED
+                        NEW HEAT
                       </span>
                     )}
                   </div>

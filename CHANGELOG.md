@@ -8,6 +8,10 @@ Notable user-visible changes. Newest first.
 - **Threat level is computed.** The header tile was a fixed "ELEVATED"; it is now a 0-100 score from the live feeds, with a breakdown on click.
 - **New panels:** Shipping Lanes (IMF PortWatch) and Internet Status (IODA). Energy and Crypto now share a column.
 - **A dead feed no longer reads as calm.** The alert panel says the siren feed is unavailable instead of "ALL CLEAR". alerts.com.ua has been frozen since 2026-11-07 and was showing Kyiv under a month-old alert. NASA's Suomi-NPP fire file is empty, so thermal data now comes from NOAA-20.
+- **Ukrainian sirens are back**, from the Ubilling API, which checks itself for stale data. The map no longer animates missile arcs there: a siren does not say what was launched or from where.
+- **Long alerts no longer blink.** An alert vanished 90 seconds after it was first seen, even while still active, then sounded the alarm again. On the map, regions that cleared stayed red until every alert ended.
+- **Failed feeds retry after 30 seconds** instead of waiting for the next scheduled poll.
+- **"Possible explosion" became NEW HEAT.** The old flag could never fire. The new one marks night-time heat where nothing burned in the past week, and the panel now counts every detection instead of stopping at 100.
 - **Theater switching:** a slow response for the previous theater can no longer replace the new one's data, and map markers draw on first load instead of waiting for the next poll.
 
 ## 2026-10-31

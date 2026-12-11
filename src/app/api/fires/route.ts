@@ -1,106 +1,92 @@
 import { NextResponse } from 'next/server';
 
+import { getConflictFromRequest, type BBox } from '@/lib/conflicts';
 import { fetchWithTimeout } from '@/lib/fetcher';
-import { getConflictFromRequest } from '@/lib/conflicts';
+import { newHeat, parseFirms, type Detection } from '@/lib/fires';
 
 export const dynamic = 'force-dynamic';
 
-// NASA FIRMS (Fire Information for Resource Management System)
-// Detects thermal anomalies from satellites - includes fires AND large explosions
-// Free, no API key needed for the open data CSV
+// NASA FIRMS (Fire Information for Resource Management System), free, no key.
 // One satellite at a time: the same fire seen by two would be counted twice.
 // Suomi-NPP was the source until its file went header-only (seen 2026-12-10),
 // which the panel showed as "no anomalies". The planet always has fires, so a
 // file with no rows is an outage and moves on to the next satellite.
-const SOURCES = [
-  'noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv',
-  'noaa-21-viirs-c2/csv/J2_VIIRS_C2_Global_24h.csv',
+const BASE = 'https://firms.modaps.eosdis.nasa.gov/data/active_fire';
+const SATELLITES = [
+  'noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global',
+  'noaa-21-viirs-c2/csv/J2_VIIRS_C2_Global',
 ];
+const MAX_EVENTS = 100;
+// The week file is about 30 MB and only its older days matter, so refresh it rarely.
+const WEEK_CACHE_MS = 6 * 3_600_000;
+const WEEK_RETRY_MS = 10 * 60_000;
 
-async function fetchGlobalCsv(): Promise<string> {
-  for (const path of SOURCES) {
+async function fetchCsv(path: string, timeout: number): Promise<string> {
+  const res = await fetchWithTimeout(`${BASE}/${path}`, { timeout });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const text = await res.text();
+  if (text.trim().split('\n', 2).length < 2) throw new Error('no rows');
+  return text;
+}
+
+async function fetchDay(bbox: BBox): Promise<{ satellite: string; recent: Detection[] }> {
+  for (const satellite of SATELLITES) {
     try {
-      const res = await fetchWithTimeout(`https://firms.modaps.eosdis.nasa.gov/data/active_fire/${path}`, { timeout: 30000 });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const text = await res.text();
-      if (text.trim().split('\n', 2).length < 2) throw new Error('no rows');
-      return text;
+      return { satellite, recent: parseFirms(await fetchCsv(`${satellite}_24h.csv`, 30000), bbox) };
     } catch (err) {
-      console.error(`FIRMS ${path} failed:`, err);
+      console.error(`FIRMS ${satellite} failed:`, err);
     }
   }
   throw new Error('No FIRMS satellite file available');
 }
 
+// Keyed by satellite and theater. Holds the promise, so requests that arrive
+// together share one download. Resolves to null when the file is unavailable.
+const weekCache = new Map<string, { expires: number; rows: Promise<Detection[] | null> }>();
+
+function fetchWeek(satellite: string, theater: string, bbox: BBox): Promise<Detection[] | null> {
+  const key = `${satellite}|${theater}`;
+  const hit = weekCache.get(key);
+  if (hit && Date.now() < hit.expires) return hit.rows;
+  const entry = {
+    expires: Date.now() + WEEK_CACHE_MS,
+    rows: fetchCsv(`${satellite}_7d.csv`, 60000).then(
+      text => parseFirms(text, bbox),
+      (err): null => {
+        console.error(`FIRMS ${satellite} week file failed:`, err);
+        entry.expires = Date.now() + WEEK_RETRY_MS;
+        return null;
+      },
+    ),
+  };
+  weekCache.set(key, entry);
+  return entry.rows;
+}
+
+function intensityOf({ frp, brightness }: Detection): 'low' | 'medium' | 'high' | 'extreme' {
+  if (frp > 100) return 'extreme';
+  if (frp > 50 || brightness > 350) return 'high';
+  if (frp > 20 || brightness > 320) return 'medium';
+  return 'low';
+}
+
 export async function GET(req: Request) {
-  const { server } = getConflictFromRequest(req);
+  const { key, server } = getConflictFromRequest(req);
   const bbox = server.firesBBox;
   try {
-    // Download global 24h fire data and filter to Middle East region
-    const text = await fetchGlobalCsv();
-    const lines = text.split('\n');
-    const header = lines[0].split(',');
+    const { satellite, recent } = await fetchDay(bbox);
+    const week = await fetchWeek(satellite, key, bbox);
+    const fresh = week ? newHeat(recent, week) : null;
 
-    const latIdx = header.indexOf('latitude');
-    const lonIdx = header.indexOf('longitude');
-    const brightIdx = header.indexOf('bright_ti4');
-    const dateIdx = header.indexOf('acq_date');
-    const timeIdx = header.indexOf('acq_time');
-    const confIdx = header.indexOf('confidence');
-    const frpIdx = header.indexOf('frp'); // Fire Radiative Power - higher = bigger
-    const dayIdx = header.indexOf('daynight');
-
-    // Filter to the active conflict's bounding box
-    const events = lines.slice(1)
-      .map(line => {
-        const cols = line.split(',');
-        if (cols.length < header.length) return null;
-
-        const lat = parseFloat(cols[latIdx]);
-        const lon = parseFloat(cols[lonIdx]);
-
-        // Region filter
-        if (lat < bbox.latMin || lat > bbox.latMax || lon < bbox.lonMin || lon > bbox.lonMax) return null;
-
-        const brightness = parseFloat(cols[brightIdx]);
-        const frp = parseFloat(cols[frpIdx]);
-        const confidence = cols[confIdx];
-        const date = cols[dateIdx];
-        const time = cols[timeIdx];
-
-        // Classify intensity
-        let intensity: 'low' | 'medium' | 'high' | 'extreme' = 'low';
-        if (frp > 100 || brightness > 400) intensity = 'extreme';
-        else if (frp > 50 || brightness > 350) intensity = 'high';
-        else if (frp > 20 || brightness > 320) intensity = 'medium';
-
-        return {
-          lat,
-          lon,
-          brightness: Math.round(brightness * 10) / 10,
-          frp: Math.round(frp * 10) / 10,
-          confidence,
-          intensity,
-          datetime: `${date}T${time.substring(0, 2)}:${time.substring(2, 4)}:00Z`,
-          daynight: cols[dayIdx],
-          // Flag potential non-fire events (very high FRP at night in non-forest areas could be explosions)
-          possibleExplosion: frp > 80 && brightness > 380,
-        };
-      })
-      .filter(Boolean)
-      .sort((a, b) => (b!.frp || 0) - (a!.frp || 0))
-      .slice(0, 100);
-
-    // Summary stats
-    const total = events.length;
-    const highIntensity = events.filter(e => e!.intensity === 'high' || e!.intensity === 'extreme').length;
-    const possibleExplosions = events.filter(e => e!.possibleExplosion).length;
+    const all = recent.map(d => ({ ...d, intensity: intensityOf(d), newHeat: fresh?.has(d) ?? false }));
+    // New heat first: it is rarely among the strongest, so it would fall off the list.
+    all.sort((a, b) => Number(b.newHeat) - Number(a.newHeat) || b.frp - a.frp);
 
     return NextResponse.json({
-      total,
-      highIntensity,
-      possibleExplosions,
-      events,
+      total: all.length,
+      highIntensity: all.filter(e => e.intensity === 'high' || e.intensity === 'extreme').length,
+      newHeat: fresh ? fresh.size : null, // null = no week of history to compare with
+      events: all.slice(0, MAX_EVENTS),
       source: 'NASA FIRMS VIIRS',
       updated: new Date().toISOString(),
     }, {
@@ -111,7 +97,7 @@ export async function GET(req: Request) {
     return NextResponse.json({
       total: 0,
       highIntensity: 0,
-      possibleExplosions: 0,
+      newHeat: null,
       events: [],
       source: 'NASA FIRMS VIIRS',
       error: 'Failed to fetch satellite data',

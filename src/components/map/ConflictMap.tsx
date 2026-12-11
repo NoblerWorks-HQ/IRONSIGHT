@@ -148,6 +148,7 @@ export default function ConflictMap({ className }: MapProps) {
 
   // Previous alert status for detecting new alerts
   const prevAlertStatusRef = useRef<string>('CLEAR');
+  const alertMarkersRef = useRef<{ signature: string; group: L.LayerGroup } | null>(null);
   const arcCancellersRef = useRef<(() => void)[]>([]);
 
   // Data feeds (conflict-aware — append ?conflict= automatically)
@@ -653,7 +654,6 @@ export default function ConflictMap({ className }: MapProps) {
 
     // Only clear layers when transitioning states, not on every poll
     // This prevents missile arcs from being wiped after 5 seconds
-    const wasActive = prevAlertStatusRef.current === 'ACTIVE';
     const isActive = alerts?.status === 'ACTIVE' && alerts.alerts.length > 0;
 
     if (!isActive) {
@@ -664,38 +664,46 @@ export default function ConflictMap({ className }: MapProps) {
     }
 
     if (isActive) {
-      // Clear and redraw alert markers (but arcs persist from initial draw)
-      if (!wasActive) {
-        alertLayerRef.current.clearLayers();
-      }
-      const alertCircle = L.circle(cfg.alertFallbackCenter, {
-        radius: 150000, color: '#ff3366', fillColor: '#ff3366', fillOpacity: 0.15,
-        weight: 2, dashArray: '5, 10', className: 'alert-flash',
-      });
-      alertCircle.bindPopup(`
-        <div style="font-family:monospace;font-size:11px;color:#000;">
-          <strong style="color:red">ACTIVE ALERTS</strong><br/>
-          ${alerts.alerts.map(a => `${esc(a.type)}: ${esc(a.threat)}`).join('<br/>')}
-        </div>
-      `);
-      alertLayerRef.current.addLayer(alertCircle);
-
-      alerts.alerts.forEach(alert => {
-        alert.locations.forEach(loc => {
-          const key = loc.toLowerCase().trim();
-          const coords = cfg.alertCities[key];
-          if (coords) {
-            const sirens = L!.circleMarker(coords, {
+      // Markers sit in their own group (arcs persist from the initial draw), and
+      // are replaced only when the set of alerts changes: an open popup survives
+      // the poll, and a region that has cleared leaves the map.
+      const signature = alerts.alerts.map(a => `${a.type}|${a.threat}|${a.locations.join()}`).sort().join('\n');
+      const drawn = alertMarkersRef.current;
+      if (!drawn || drawn.signature !== signature || !alertLayerRef.current.hasLayer(drawn.group)) {
+        if (drawn) alertLayerRef.current.removeLayer(drawn.group);
+        const group = L.layerGroup();
+        alerts.alerts.forEach(alert => {
+          alert.locations.forEach(loc => {
+            const coords = cfg.alertCities[loc.toLowerCase().trim()];
+            if (!coords) return;
+            L!.circleMarker(coords, {
               radius: 12, color: '#ff3366', fillColor: '#ff3366', fillOpacity: 0.4, weight: 2, className: 'alert-flash',
-            });
-            sirens.bindPopup(`<div style="font-family:monospace;font-size:11px;color:#000;"><strong style="color:red">${esc(alert.type)}</strong><br/>${esc(loc)}<br/>${esc(alert.threat)}</div>`);
-            alertLayerRef.current!.addLayer(sirens);
-          }
+            })
+              .bindPopup(`<div style="font-family:monospace;font-size:11px;color:#000;"><strong style="color:red">${esc(alert.type)}</strong><br/>${esc(loc)}<br/>${esc(alert.threat)}</div>`)
+              .addTo(group);
+          });
         });
-      });
+        // No known location: a wide circle over the theater says only "somewhere here".
+        if (group.getLayers().length === 0) {
+          L.circle(cfg.alertFallbackCenter, {
+            radius: 150000, color: '#ff3366', fillColor: '#ff3366', fillOpacity: 0.15,
+            weight: 2, dashArray: '5, 10', className: 'alert-flash',
+          })
+            .bindPopup(`
+              <div style="font-family:monospace;font-size:11px;color:#000;">
+                <strong style="color:red">ACTIVE ALERTS</strong><br/>
+                ${alerts.alerts.map(a => `${esc(a.type)}: ${esc(a.threat)}`).join('<br/>')}
+              </div>
+            `)
+            .addTo(group);
+        }
+        alertLayerRef.current.addLayer(group);
+        alertMarkersRef.current = { signature, group };
+      }
 
-      // Draw missile arcs on NEW alerts — only to specific alert cities
-      if (prevAlertStatusRef.current !== 'ACTIVE') {
+      // Draw missile arcs on NEW alerts — only to specific alert cities. Not where
+      // live tracks exist: a siren does not say what was launched or from where.
+      if (prevAlertStatusRef.current !== 'ACTIVE' && !cfg.hasDroneTracker) {
         // Determine launch origin: match a threat keyword to a named origin,
         // else use the conflict's default origin.
         const threatText = alerts.alerts.map(a => a.threat.toLowerCase()).join(' ');

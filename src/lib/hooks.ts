@@ -24,10 +24,12 @@ function isEmptyResponse(json: unknown): boolean {
   return Array.isArray(posts) && posts.length === 0;
 }
 
+const RETRY_MS = 30_000;
+
 export function useDataFeed<T>(url: string, interval: number = 60000) {
   const [state, setState] = useState<FeedState<T> | null>(null);
 
-  const fetchData = useCallback(async (isCurrent: () => boolean = () => true) => {
+  const fetchData = useCallback(async (isCurrent: () => boolean = () => true): Promise<boolean> => {
     try {
       // Cache-bust to ensure fresh data on each poll
       const bustUrl = `${url}${url.includes('?') ? '&' : '?'}_t=${Date.now()}`;
@@ -36,7 +38,7 @@ export function useDataFeed<T>(url: string, interval: number = 60000) {
       const json: T = await res.json();
       latest.set(url, { at: Date.now(), data: json });
       listeners.forEach(fn => fn());
-      if (!isCurrent()) return;
+      if (!isCurrent()) return true;
       setState(prev => {
         // Keep previous data if new response is empty (likely rate limited)
         const kept = prev?.url === url ? prev.data : null;
@@ -47,10 +49,12 @@ export function useDataFeed<T>(url: string, interval: number = 60000) {
           lastUpdated: new Date(),
         };
       });
+      return true;
     } catch (err) {
-      if (!isCurrent()) return;
+      if (!isCurrent()) return false;
       const error = err instanceof Error ? err.message : 'Failed to fetch';
       setState(prev => (prev?.url === url ? { ...prev, error } : { url, data: null, error, lastUpdated: null }));
+      return false;
     }
   }, [url]);
 
@@ -58,12 +62,17 @@ export function useDataFeed<T>(url: string, interval: number = 60000) {
     // A response that lands after the URL changed belongs to the theater the
     // user just left, so it is dropped.
     let active = true;
-    const poll = () => fetchData(() => active);
+    let id: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      const ok = await fetchData(() => active);
+      // After a failure do not sit out the full interval, which is an hour for
+      // the slowest feed.
+      if (active) id = setTimeout(poll, ok ? interval : Math.min(interval, RETRY_MS));
+    };
     poll();
-    const id = setInterval(poll, interval);
     return () => {
       active = false;
-      clearInterval(id);
+      clearTimeout(id);
     };
   }, [fetchData, interval]);
 
