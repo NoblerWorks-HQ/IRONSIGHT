@@ -4,6 +4,16 @@ Working task list for **IRONSIGHT**. Read this at the start of a work session an
 
 ---
 
+## World Monitor review (2026-12-10)
+
+Ideas and public sources only: koala73/worldmonitor is AGPL-3.0 and this repo is MIT, so never copy its code.
+
+- [x] 2026-12-10 Naval report dates, computed threat level, shipping lanes, internet status, dead-feed handling, theater-switch race.
+- [ ] 2026-12-17: replace the frozen alerts.com.ua siren feed. `ubilling.net.ua/aerialalerts/` answered live with no key on 12-10 (Ukrainian oblast names); check its terms first.
+- [ ] low - "Possible explosion" flag (`src/app/api/fires/route.ts`) never fires: needs > 380 K, sensor caps at 367 K. Gulf gas flares also hit the cap, so a lower threshold alone would mislabel them.
+- [ ] low - The non-US vessels (8 Iran / Israel, 11 Russia / Ukraine) still have no report date; add `reportedAt` + `sourceUrl` when a source is found.
+- [ ] low - GPS jamming layer (gpsjam.org) and Ukraine front line (DeepState): ask about reuse terms before building.
+
 ## Security audit 2026-12-06
 
 - [x] ✅ 2026-12-06 Security audit 2026-12-06: `next.config.ts` security headers (CSP with inline scripts allowed for Next hydration, nosniff, X-Frame-Options DENY + frame-ancestors, Referrer-Policy) and `poweredByHeader: false`.
@@ -21,7 +31,7 @@ Working task list for **IRONSIGHT**. Read this at the start of a work session an
 - [x] 2026-10-31 Map basemap: CARTO tiles dropped; land/borders drawn from bundled Natural Earth 1:50m (world-atlas), themed via `--map-*`, no third-party map requests.
 - [x] 2026-10-31 App favicon (`src/app/icon.svg`, `apple-icon.png`, `favicon.ico`) and colour themes (6 accents x light/dark) landed; AA pinned by `tests/theme-contrast.test.mjs`.
 - [ ] low - Dark alert banner: `--red` on the flashing `alert-flash` peak is 3.67:1 (below AA, pre-existing; kept for the pixel-identical default). Lighter peak or brighter text.
-- [ ] low - Header overflows below ~1440 px wide (THREAT LEVEL runs into THEATER; pre-existing at 1366, the theme control adds ~60 px): let MetricsBar shrink or drop tiles.
+- [ ] low - Header overflows below ~1440 px wide (THREAT LEVEL runs into THEATER): let MetricsBar shrink or drop tiles. 2026-12-10: 1440 fits again (tighter tiles, session timer hidden under 1536 px).
 - [x] 2026-11-06 README alerts link now the live API; `site/404.html` excluded from lychee (root-relative false positive); #52 closed as superseded.
 
 

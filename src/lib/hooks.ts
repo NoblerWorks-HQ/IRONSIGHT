@@ -1,43 +1,81 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { useConflict } from './conflicts/context';
 
-export function useDataFeed<T>(url: string, interval: number = 60000, initialData: T | null = null) {
-  const [data, setData] = useState<T | null>(initialData);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+// Latest good response per feed URL, so a component can read what another has
+// already fetched without polling the upstream a second time.
+const latest = new Map<string, { at: number; data: unknown }>();
+const listeners = new Set<() => void>();
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
 
-  const fetchData = useCallback(async () => {
+interface FeedState<T> {
+  url: string;
+  data: T | null;
+  error: string | null;
+  lastUpdated: Date | null;
+}
+
+// An empty list usually means the upstream rate-limited us.
+function isEmptyResponse(json: unknown): boolean {
+  if (Array.isArray(json)) return json.length === 0;
+  const posts = (json as { posts?: unknown[] } | null)?.posts;
+  return Array.isArray(posts) && posts.length === 0;
+}
+
+export function useDataFeed<T>(url: string, interval: number = 60000) {
+  const [state, setState] = useState<FeedState<T> | null>(null);
+
+  const fetchData = useCallback(async (isCurrent: () => boolean = () => true) => {
     try {
       // Cache-bust to ensure fresh data on each poll
       const bustUrl = `${url}${url.includes('?') ? '&' : '?'}_t=${Date.now()}`;
       const res = await fetch(bustUrl, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json();
-      // Keep previous data if new response is empty (likely rate limited)
-      const isEmpty = Array.isArray(json) ? json.length === 0 :
-                      json && typeof json === 'object' && 'posts' in json ? json.posts?.length === 0 : false;
-      if (!isEmpty || !data) {
-        setData(json);
-      }
-      setLastUpdated(new Date());
-      setError(null);
+      const json: T = await res.json();
+      latest.set(url, { at: Date.now(), data: json });
+      listeners.forEach(fn => fn());
+      if (!isCurrent()) return;
+      setState(prev => {
+        // Keep previous data if new response is empty (likely rate limited)
+        const kept = prev?.url === url ? prev.data : null;
+        return {
+          url,
+          data: kept !== null && isEmptyResponse(json) ? kept : json,
+          error: null,
+          lastUpdated: new Date(),
+        };
+      });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to fetch');
-    } finally {
-      setLoading(false);
+      if (!isCurrent()) return;
+      const error = err instanceof Error ? err.message : 'Failed to fetch';
+      setState(prev => (prev?.url === url ? { ...prev, error } : { url, data: null, error, lastUpdated: null }));
     }
   }, [url]);
 
   useEffect(() => {
-    // Fetch on mount, then poll: fetchData sets state after an await, by design.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchData();
-    const id = setInterval(fetchData, interval);
-    return () => clearInterval(id);
+    // A response that lands after the URL changed belongs to the theater the
+    // user just left, so it is dropped.
+    let active = true;
+    const poll = () => fetchData(() => active);
+    poll();
+    const id = setInterval(poll, interval);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
   }, [fetchData, interval]);
 
-  return { data, loading, error, lastUpdated, refetch: fetchData };
+  // State from another URL counts as "still loading", never as this feed's data.
+  const current = state?.url === url ? state : null;
+  return {
+    data: current?.data ?? null,
+    loading: current === null,
+    error: current?.error ?? null,
+    lastUpdated: current?.lastUpdated ?? null,
+    refetch: fetchData,
+  };
 }
 
 /**
@@ -45,10 +83,24 @@ export function useDataFeed<T>(url: string, interval: number = 60000, initialDat
  * `?conflict=<key>` query param. When the user toggles conflicts the URL
  * changes, so the feed re-fetches for the newly selected theater.
  */
-export function useConflictFeed<T>(path: string, interval: number = 60000, initialData: T | null = null) {
+export function useConflictFeed<T>(path: string, interval: number = 60000) {
   const { key } = useConflict();
   const url = `${path}${path.includes('?') ? '&' : '?'}conflict=${key}`;
-  return useDataFeed<T>(url, interval, initialData);
+  return useDataFeed<T>(url, interval);
+}
+
+/**
+ * The last response another component fetched from `path` for the active
+ * conflict, or null if there is none newer than `maxAge`. Never fetches.
+ * Pair with useTick so an ageing response expires.
+ */
+export function useLatestFeed<T>(path: string, maxAge: number): T | null {
+  const { key } = useConflict();
+  const url = `${path}${path.includes('?') ? '&' : '?'}conflict=${key}`;
+  const entry = useSyncExternalStore(subscribe, () => latest.get(url), () => undefined);
+  // Expiry has to be judged at render time; useTick drives the re-render.
+  // eslint-disable-next-line react-hooks/purity
+  return entry && Date.now() - entry.at <= maxAge ? (entry.data as T) : null;
 }
 
 /** Forces a re-render every `ms` milliseconds so relative timestamps stay fresh. */

@@ -74,6 +74,10 @@ export interface StaticShip {
   status: string;
   region: string;
   group?: string;
+  // Date (YYYY-MM-DD) and link of the public report that placed the vessel.
+  // Leave both out when unknown: the UI then says so instead of implying "now".
+  reportedAt?: string;
+  sourceUrl?: string;
 }
 
 export interface ColorMatchRule {
@@ -173,6 +177,12 @@ export interface ServerConfig {
   // ships route
   ships: StaticShip[];
   shipRegions: string[];
+
+  // chokepoints route: IMF PortWatch ids to compare with last year
+  chokepoints: { id: string; name: string }[];
+
+  // connectivity route: ISO country codes to check on IODA
+  connectivityCountries: { code: string; name: string; flag: string }[];
 
   // alerts route: which provider drives the air-raid feed
   alertProvider: 'tzevaadom' | 'alertsua';

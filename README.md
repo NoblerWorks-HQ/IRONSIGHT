@@ -55,13 +55,16 @@ Built with Next.js, TypeScript, Tailwind CSS, and Leaflet. **No API keys require
 - **Missile / Strike Tracker** — Weapon-type classification and severity scoring
 - **Regional Threat Monitor** — Per-country threat levels across the theater's neighbors
 - **Military Airspace** — Live military aircraft tracking via adsb.lol, region-filtered per theater
-- **Naval Tracker** - Curated list of known vessel positions from public reports, not a live AIS feed (Persian Gulf / Red Sea / Eastern Med / Arabian Sea, or Black Sea / Sea of Azov / Eastern Med / Kerch Strait)
+- **Naval Tracker** - Curated list of vessels from public reports, not a live AIS feed; each shows the date of its report, or says the date is unknown
+- **Shipping Lanes** - Daily ship counts through Hormuz, Bab el-Mandeb and Suez, or Bosporus and Kerch, against the same week last year
+- **Internet Status** - Country-level internet outages, from active probing and BGP routing
+- **Threat Level** - A 0-100 activity score built from the live feeds, with a click-through breakdown; feeds that are down are left out, not counted as calm
 - **Defense & Markets** — Defense-contractor stocks, indices, VIX, gold, USD via Yahoo Finance
 - **Crypto Markets** — Bitcoin, Ethereum, Solana, BNB with 24h price changes
 - **Prediction Markets** — Live Polymarket odds relevant to the selected conflict
 - **Energy Markets** — WTI, Brent, natural gas, heating oil, gasoline via Yahoo Finance
 - **Satellite Thermal Detect** — NASA FIRMS fire/explosion detection, region-filtered per theater
-- **Theater Clocks & Metrics Bar** - Zulu time plus per-theater city clocks; header WTI / Brent / natural-gas prices (the THREAT LEVEL tile is a fixed label)
+- **Theater Clocks & Metrics Bar** - Zulu time plus per-theater city clocks; header WTI / Brent / natural-gas prices
 
 Full feature list and the API route table: [docs/FEATURES.md](docs/FEATURES.md).
 
@@ -83,6 +86,8 @@ Full feature list and the API route table: [docs/FEATURES.md](docs/FEATURES.md).
 | CoinGecko | Cryptocurrency prices (BTC, ETH, SOL, BNB) | CoinGecko | Free, no key |
 | Polymarket | Prediction-market odds | Polymarket (Gamma API) | Free, no key |
 | NASA FIRMS | Fire / thermal-anomaly satellite data | NASA | Free, no key |
+| IMF PortWatch | Daily chokepoint ship transits | International Monetary Fund | Free, no key |
+| IODA | Country internet outages | Georgia Tech | Free, no key |
 | adsb.lol | Military aircraft ADS-B tracking | Community ADS-B network | Free, no key |
 | Tzeva Adom | Israeli missile/rocket/drone alerts | Community mirror of Pikud HaOref | Free, no key |
 | alerts.com.ua | Ukrainian oblast air-raid alerts (EN names) | alerts.com.ua | Free, no key |
@@ -151,7 +156,8 @@ IDF Official, Rocket Alert, Alert Israel, Times of Israel, Abu Ali Express, OSIN
 | Conflicts / Flights | 3 minutes |
 | Naval | 5 minutes |
 | Markets, Oil, Crypto & Polymarket | 10 minutes |
-| Fires (NASA FIRMS) | 10 minutes |
+| Fires (NASA FIRMS), internet status (IODA) | 10 minutes |
+| Shipping lanes (IMF PortWatch) | 1 hour |
 
 ## Getting Started
 
@@ -211,6 +217,8 @@ IRONSIGHT is a **viewer**, not a data owner. Every feed, dataset, headline, aler
 - **Drone / missile tracking:** [Neptun](https://neptun.in.ua/) (neptun.in.ua)
 - **Aircraft:** [adsb.lol](https://www.adsb.lol) community ADS-B network
 - **Satellite thermal:** [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/)
+- **Shipping:** [IMF PortWatch](https://portwatch.imf.org/); **US Navy positions:** [USNI News Fleet Tracker](https://news.usni.org/category/fleet-tracker)
+- **Internet outages:** [IODA](https://ioda.inetintel.cc.gatech.edu/), Georgia Institute of Technology
 - **Markets / energy:** Yahoo Finance; **crypto:** [CoinGecko](https://www.coingecko.com/); **prediction markets:** [Polymarket](https://polymarket.com/)
 - **Maps:** [Leaflet](https://leafletjs.com/); land, coastlines and borders from [Natural Earth](https://www.naturalearthdata.com/) via [world-atlas](https://github.com/topojson/world-atlas)
 - **Translation:** Google Translate (unofficial endpoint)

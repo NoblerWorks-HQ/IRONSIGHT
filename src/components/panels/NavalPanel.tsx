@@ -2,6 +2,7 @@
 
 import { useConflictFeed } from '@/lib/hooks';
 import { useConflict } from '@/lib/conflicts/context';
+import { shipReportAge } from '@/lib/ships';
 import type { NavalData, NavalVessel } from '@/lib/types/api';
 
 const TYPE_ICONS: Record<string, string> = {
@@ -74,7 +75,9 @@ export default function NavalPanel() {
                   {navy.toUpperCase()} ({byNavy[navy].length})
                 </span>
               </div>
-              {byNavy[navy].map((ship, i) => (
+              {byNavy[navy].map((ship, i) => {
+                const age = shipReportAge(ship.lastReported);
+                return (
                 <div
                   key={i}
                   className="data-row cursor-pointer hover:bg-[rgba(var(--accent-rgb),0.1)]!"
@@ -107,8 +110,12 @@ export default function NavalPanel() {
                     <span>{ship.class} • {ship.type}</span>
                     <span>{ship.region}{ship.group ? ` • ${ship.group}` : ''}</span>
                   </div>
+                  <div className="text-[8px]" style={{ color: age.stale ? 'var(--amber)' : 'var(--text-secondary)' }}>
+                    Position {age.label}
+                  </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           ))
         )}

@@ -8,17 +8,36 @@ export const dynamic = 'force-dynamic';
 // NASA FIRMS (Fire Information for Resource Management System)
 // Detects thermal anomalies from satellites - includes fires AND large explosions
 // Free, no API key needed for the open data CSV
+// One satellite at a time: the same fire seen by two would be counted twice.
+// Suomi-NPP was the source until its file went header-only (seen 2026-12-10),
+// which the panel showed as "no anomalies". The planet always has fires, so a
+// file with no rows is an outage and moves on to the next satellite.
+const SOURCES = [
+  'noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv',
+  'noaa-21-viirs-c2/csv/J2_VIIRS_C2_Global_24h.csv',
+];
+
+async function fetchGlobalCsv(): Promise<string> {
+  for (const path of SOURCES) {
+    try {
+      const res = await fetchWithTimeout(`https://firms.modaps.eosdis.nasa.gov/data/active_fire/${path}`, { timeout: 30000 });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      if (text.trim().split('\n', 2).length < 2) throw new Error('no rows');
+      return text;
+    } catch (err) {
+      console.error(`FIRMS ${path} failed:`, err);
+    }
+  }
+  throw new Error('No FIRMS satellite file available');
+}
+
 export async function GET(req: Request) {
   const { server } = getConflictFromRequest(req);
   const bbox = server.firesBBox;
   try {
     // Download global 24h fire data and filter to Middle East region
-    const url = 'https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_Global_24h.csv';
-
-    const res = await fetchWithTimeout(url, { timeout: 30000 });
-    if (!res.ok) throw new Error('FIRMS data download failed');
-
-    const text = await res.text();
+    const text = await fetchGlobalCsv();
     const lines = text.split('\n');
     const header = lines[0].split(',');
 

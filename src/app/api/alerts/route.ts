@@ -21,7 +21,7 @@ export async function GET(req: Request) {
   const sourceLabel = client.alertSystemName;
   let stickyAlerts = stickyByConflict[key] || [];
 
-  const alerts: AlertEvent[] =
+  const { alerts, ok: sourceOk } =
     server.alertProvider === 'alertsua'
       ? await fetchUkraineAlerts(sourceLabel)
       : await fetchTzevaAdomAlerts(sourceLabel);
@@ -52,15 +52,23 @@ export async function GET(req: Request) {
     activeCount: allAlerts.length,
     alerts: allAlerts,
     lastChecked: new Date().toISOString(),
+    sourceOk,
     source: sourceLabel,
   }, {
     headers: { 'Cache-Control': 'public, s-maxage=5, stale-while-revalidate=3' }, // Check every 5 seconds
   });
 }
 
+// ok=false means the provider failed, which must not be shown as "all clear".
+interface ProviderResult {
+  alerts: AlertEvent[];
+  ok: boolean;
+}
+
 // --- Provider: Israeli Home Front Command via Tzeva Adom (Hebrew) ---
-async function fetchTzevaAdomAlerts(sourceLabel: string): Promise<AlertEvent[]> {
+async function fetchTzevaAdomAlerts(sourceLabel: string): Promise<ProviderResult> {
   const alerts: AlertEvent[] = [];
+  let ok = false;
   try {
     const res = await fetchWithTimeout('https://api.tzevaadom.co.il/notifications', {
       timeout: 12000,
@@ -69,6 +77,7 @@ async function fetchTzevaAdomAlerts(sourceLabel: string): Promise<AlertEvent[]> 
 
     if (res.ok) {
       const data = await res.json();
+      ok = Array.isArray(data);
       if (Array.isArray(data) && data.length > 0) {
         data.forEach((alert: TzevaAdomAlert, i: number) => {
           const rawThreat = alert.threat || alert.title || 'Alert';
@@ -115,12 +124,15 @@ async function fetchTzevaAdomAlerts(sourceLabel: string): Promise<AlertEvent[]> 
     );
   }));
 
-  return alerts;
+  return { alerts, ok };
 }
 
+const ALERTS_UA_MAX_AGE = 6 * 3_600_000;
+
 // --- Provider: Ukrainian oblast air-raid alerts via alerts.com.ua (free, English names) ---
-async function fetchUkraineAlerts(sourceLabel: string): Promise<AlertEvent[]> {
+async function fetchUkraineAlerts(sourceLabel: string): Promise<ProviderResult> {
   const alerts: AlertEvent[] = [];
+  let ok = false;
   try {
     const res = await fetchWithTimeout('https://alerts.com.ua/api/states', {
       timeout: 12000,
@@ -128,7 +140,12 @@ async function fetchUkraineAlerts(sourceLabel: string): Promise<AlertEvent[]> {
     });
     if (res.ok) {
       const data = await res.json();
-      const states: AlertsUaState[] = Array.isArray(data?.states) ? data.states : [];
+      // This API has frozen for weeks while still answering 200, which showed
+      // month-old alerts as live. Old or undated data is a failure, not a state.
+      const age = Date.now() - Date.parse(data?.last_update);
+      ok = Array.isArray(data?.states) && age < ALERTS_UA_MAX_AGE;
+      if (!ok) console.error(`alerts.com.ua data is stale or invalid (last_update ${data?.last_update})`);
+      const states: AlertsUaState[] = ok ? data.states : [];
       states.filter(s => s.alert).forEach((s, i) => {
         const name = s.name_en || s.name || 'Unknown';
         alerts.push({
@@ -148,7 +165,7 @@ async function fetchUkraineAlerts(sourceLabel: string): Promise<AlertEvent[]> {
     const isTimeout = err instanceof Error && (err.message.includes('Timeout') || (err as NodeJS.ErrnoException).code === 'UND_ERR_CONNECT_TIMEOUT');
     if (!isTimeout) console.error('alerts.com.ua fetch error:', err);
   }
-  return alerts;
+  return { alerts, ok };
 }
 
 interface AlertsUaState {

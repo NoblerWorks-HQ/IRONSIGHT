@@ -2,6 +2,14 @@
 
 Notable user-visible changes. Newest first.
 
+## 2026-12-10
+
+- **Naval positions show their real date.** Every vessel used to be stamped with the current time. Each now shows the date of the report that placed it, or "date unknown". The US Navy list was years out of date and is replaced from the USNI Fleet Tracker of 2026-12-07.
+- **Threat level is computed.** The header tile was a fixed "ELEVATED"; it is now a 0-100 score from the live feeds, with a breakdown on click.
+- **New panels:** Shipping Lanes (IMF PortWatch) and Internet Status (IODA). Energy and Crypto now share a column.
+- **A dead feed no longer reads as calm.** The alert panel says the siren feed is unavailable instead of "ALL CLEAR". alerts.com.ua has been frozen since 2026-11-07 and was showing Kyiv under a month-old alert. NASA's Suomi-NPP fire file is empty, so thermal data now comes from NOAA-20.
+- **Theater switching:** a slow response for the previous theater can no longer replace the new one's data, and map markers draw on first load instead of waiting for the next poll.
+
 ## 2026-10-31
 
 - **Map: no more basemap tiles.** CARTO's free dark tiles now need an API key and stamp "API KEY REQUIRED" on every tile, so the tile layer is gone. Land, coastlines and country borders are drawn from bundled Natural Earth 1:50m data (`world-atlas` + `topojson-client`), lazy-loaded with the map; the runtime fetch of Natural Earth border lines from GitHub is gone too. The map makes no third-party requests, is credited "Natural Earth", and is capped at zoom 8 (where 1:50m coastlines still hold up).

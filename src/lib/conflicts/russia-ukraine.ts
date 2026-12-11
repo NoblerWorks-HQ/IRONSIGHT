@@ -6,6 +6,14 @@ import type { ConflictConfig } from './types';
 // so no translation layer is needed. Telegram/naval sets are curated OSINT
 // starting points — edit freely.
 
+// The US Navy entries below come from this weekly report, which names the sea
+// area only: the exact coordinates are placed by hand inside that area.
+// To refresh: read the newest report, update the list, and change this date.
+const USNI_2026_12_07 = {
+  reportedAt: '2026-12-07',
+  sourceUrl: 'https://news.usni.org/2026/12/07/usni-news-fleet-and-marine-tracker-dec-7-2026',
+};
+
 export const russiaUkraine: ConflictConfig = {
   key: 'russia-ukraine',
   label: 'RUSSIA / UKRAINE',
@@ -157,7 +165,7 @@ export const russiaUkraine: ConflictConfig = {
     },
 
     navyOrder: ['US Navy', 'Royal Navy', 'Turkish Navy', 'Ukrainian Navy', 'NATO', 'Russian Navy'],
-    maritimeRegions: ['Black Sea', 'Sea of Azov', 'Eastern Med', 'Kerch Strait'],
+    maritimeRegions: ['Black Sea', 'Sea of Azov', 'Eastern Med', 'Kerch Strait', 'Mediterranean'],
 
     countryColors: {
       'Russia': '#cc3355', 'Belarus': '#cc8833', 'Poland': '#4488cc', 'Moldova': '#e06030',
@@ -337,7 +345,12 @@ export const russiaUkraine: ConflictConfig = {
       { name: 'rian_ru', label: 'RIA Novosti (RU)', color: '#c8102e' },
     ],
 
+    // Vessels without reportedAt have no recorded report date: the panel shows
+    // "date unknown" and the map dims them.
     ships: [
+      { name: 'USS Bulkeley', hull: 'DDG-84', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 34.4, lon: 24.2, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_07 },
+      { name: 'USS Oscar Austin', hull: 'DDG-79', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 33.9, lon: 26.2, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_07 },
+      { name: 'USS Paul Ignatius', hull: 'DDG-117', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 34.3, lon: 28.4, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_07 },
       { name: 'Admiral Makarov', hull: '799', type: 'Frigate', class: 'Admiral Grigorovich-class', navy: 'Russian Navy', lat: 44.60, lon: 37.80, status: 'Kalibr Carrier', region: 'Black Sea', group: 'Black Sea Fleet' },
       { name: 'Admiral Essen', hull: '751', type: 'Frigate', class: 'Admiral Grigorovich-class', navy: 'Russian Navy', lat: 43.40, lon: 36.90, status: 'Active', region: 'Black Sea', group: 'Black Sea Fleet' },
       { name: 'Rostov-on-Don', hull: 'B-237', type: 'Submarine', class: 'Kilo-class (Improved)', navy: 'Russian Navy', lat: 44.72, lon: 37.79, status: 'In Port (Novorossiysk)', region: 'Black Sea', group: 'Black Sea Fleet' },
@@ -348,10 +361,21 @@ export const russiaUkraine: ConflictConfig = {
       { name: 'Hetman Ivan Mazepa', hull: 'F211', type: 'Corvette', class: 'Ada-class', navy: 'Ukrainian Navy', lat: 46.45, lon: 30.75, status: 'Fitting Out', region: 'Black Sea', group: 'UA Navy' },
       { name: 'Magura V5 USVs', hull: 'USV', type: 'Naval Drone (USV)', class: 'Magura V5', navy: 'Ukrainian Navy', lat: 45.00, lon: 31.50, status: 'Active Ops', region: 'Black Sea', group: 'UA Navy' },
       { name: 'TCG Kinaliada', hull: 'F-514', type: 'Corvette', class: 'Ada-class', navy: 'Turkish Navy', lat: 41.20, lon: 29.10, status: 'Patrol (Bosphorus)', region: 'Black Sea' },
-      { name: 'USS Arleigh Burke', hull: 'DDG-51', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 34.50, lon: 28.00, status: 'Deployed', region: 'Eastern Med', group: '6th Fleet' },
       { name: 'FS Auvergne', hull: 'D654', type: 'Frigate', class: 'FREMM-class', navy: 'NATO', lat: 35.20, lon: 26.50, status: 'Deployed', region: 'Eastern Med', group: 'NATO SNMG2' },
     ],
-    shipRegions: ['Black Sea', 'Sea of Azov', 'Eastern Med', 'Kerch Strait'],
+    shipRegions: ['Black Sea', 'Sea of Azov', 'Eastern Med', 'Kerch Strait', 'Mediterranean'],
+
+    chokepoints: [
+      { id: 'chokepoint3', name: 'Bosporus' },
+      { id: 'chokepoint28', name: 'Kerch Strait' },
+    ],
+
+    connectivityCountries: [
+      { code: 'UA', name: 'Ukraine', flag: '🇺🇦' },
+      { code: 'RU', name: 'Russia', flag: '🇷🇺' },
+      { code: 'BY', name: 'Belarus', flag: '🇧🇾' },
+      { code: 'MD', name: 'Moldova', flag: '🇲🇩' },
+    ],
 
     alertProvider: 'alertsua',
     droneProvider: 'neptun',

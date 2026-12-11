@@ -49,7 +49,8 @@ export interface NavalVessel {
   lon: number;
   status: string;
   region: string;
-  lastReported: string;
+  lastReported: string | null; // YYYY-MM-DD of the public report; null = not recorded
+  sourceUrl?: string;
   group?: string;
 }
 export interface NavalData {
@@ -92,6 +93,7 @@ export interface DroneData {
   count: number;
   ballisticThreat: boolean;
   source: string | null;
+  error?: string;
 }
 
 // --- /api/alerts ---
@@ -111,6 +113,7 @@ export interface AlertData {
   activeCount: number;
   alerts: AlertEvent[];
   lastChecked: string;
+  sourceOk: boolean; // false = the provider did not answer, so CLEAR is not confirmed
 }
 
 // --- /api/flights ---
@@ -135,6 +138,38 @@ export interface FlightData {
   total: number;
   military: number;
   flights: MilFlight[];
+  source: string;
+  updated: string;
+}
+
+// --- /api/chokepoints ---
+export interface ChokepointTraffic {
+  id: string;
+  name: string;
+  latestDate: string; // YYYY-MM-DD, the newest day PortWatch has published
+  dailyAvg: number; // ships per day over the 7 days ending latestDate
+  tankerAvg: number;
+  yearAgoAvg: number | null;
+  changePercent: number | null; // null = baseline missing or too small to compare
+}
+export interface ChokepointData {
+  chokepoints: ChokepointTraffic[];
+  source: string;
+  updated: string;
+}
+
+// --- /api/connectivity ---
+export type ConnectivityStatus = 'NORMAL' | 'DEGRADED' | 'OUTAGE' | 'BLACKOUT' | 'UNKNOWN';
+export interface CountryConnectivity {
+  code: string;
+  name: string;
+  flag: string;
+  probing: number | null; // responding networks, % of the 7-day median
+  routing: number | null; // announced networks (BGP), % of the 7-day median
+  status: ConnectivityStatus;
+}
+export interface ConnectivityData {
+  countries: CountryConnectivity[];
   source: string;
   updated: string;
 }

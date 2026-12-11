@@ -14,6 +14,8 @@ import AlertsPanel from '@/components/panels/AlertsPanel';
 import SatellitePanel from '@/components/panels/SatellitePanel';
 import NavalPanel from '@/components/panels/NavalPanel';
 import RegionalAlertsPanel from '@/components/panels/RegionalAlertsPanel';
+import ChokepointsPanel from '@/components/panels/ChokepointsPanel';
+import ConnectivityPanel from '@/components/panels/ConnectivityPanel';
 import CryptoPanel from '@/components/panels/CryptoPanel';
 import PolymarketPanel from '@/components/panels/PolymarketPanel';
 import ConflictToggle from '@/components/ConflictToggle';
@@ -71,7 +73,7 @@ export default function Dashboard() {
           <div className="flex items-center gap-4 text-[9px] text-(--text-secondary)">
             <ConflictToggle />
             <ThemeSwitcher />
-            <span>SESSION {formatUptime(uptime)}</span>
+            <span className="hidden 2xl:inline">SESSION {formatUptime(uptime)}</span>
             <span className="flex items-center gap-1">
               <span className="w-1.5 h-1.5 rounded-full bg-(--green) animate-pulse" />
               LIVE
@@ -120,18 +122,26 @@ export default function Dashboard() {
           <FlightsPanel />
         </div>
 
-        {/* === ROW 3: Regional Alerts, Naval, Crypto, Energy, Satellite === */}
-        <div className="col-span-3 min-h-0">
+        {/* === ROW 3: Regional Alerts, Naval, Shipping, Internet, Crypto + Energy, Satellite === */}
+        <div className="col-span-2 min-h-0">
           <RegionalAlertsPanel />
         </div>
-        <div className="col-span-3 min-h-0">
+        <div className="col-span-2 min-h-0">
           <NavalPanel />
         </div>
         <div className="col-span-2 min-h-0">
-          <CryptoPanel />
+          <ChokepointsPanel key={conflictKey} />
         </div>
         <div className="col-span-2 min-h-0">
-          <OilPanel />
+          <ConnectivityPanel key={conflictKey} />
+        </div>
+        <div className="col-span-2 min-h-0 flex flex-col gap-1">
+          <div className="flex-1 min-h-0">
+            <OilPanel />
+          </div>
+          <div className="flex-1 min-h-0">
+            <CryptoPanel />
+          </div>
         </div>
         <div className="col-span-2 min-h-0">
           <SatellitePanel />
@@ -140,7 +150,7 @@ export default function Dashboard() {
 
       {/* Bottom status bar */}
       <footer className="border-t border-(--border-color) bg-(--bg-secondary) px-4 py-1 flex items-center justify-between text-[9px] text-(--text-secondary) shrink-0">
-        <span>FEEDS: NEWS | TELEGRAM | YAHOO FIN | {config.client.alertSystemName.toUpperCase()} | NASA FIRMS | ADSB.LOL</span>
+        <span>FEEDS: NEWS | TELEGRAM | YAHOO FIN | {config.client.alertSystemName.toUpperCase()} | NASA FIRMS | ADSB.LOL | IMF PORTWATCH | IODA</span>
         <div className="flex items-center gap-4">
           <span>ALERTS: 15s | NEWS: 90s | MARKETS: 10m</span>
           <span>ALL DATA: PUBLIC / OSINT</span>

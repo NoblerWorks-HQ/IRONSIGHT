@@ -18,7 +18,7 @@ const TYPE_ICONS: Record<string, string> = {
 export default function AlertsPanel() {
   const { config } = useConflict();
   const alertSystemName = config.client.alertSystemName;
-  const { data, loading } = useConflictFeed<AlertData>('/api/alerts', 15000);
+  const { data, loading, error } = useConflictFeed<AlertData>('/api/alerts', 15000);
   const { data: droneData } = useConflictFeed<DroneData>('/api/drones', 20000);
   const drones = droneData?.drones || [];
   const prevStatus = useRef<string>('CLEAR');
@@ -70,6 +70,9 @@ export default function AlertsPanel() {
 
   const isActive = data?.status === 'ACTIVE';
   const hasThreat = isActive || drones.length > 0;
+  // "All clear" is only true if the provider actually answered.
+  const feedDown = !isActive && (!!error || data?.sourceOk === false);
+  const calmColor = feedDown ? 'var(--amber)' : loading ? 'var(--text-secondary)' : 'var(--green)';
 
   return (
     <div
@@ -80,7 +83,7 @@ export default function AlertsPanel() {
         <span
           className="status-dot"
           style={{
-            background: hasThreat ? 'var(--red)' : 'var(--green)',
+            background: hasThreat ? 'var(--red)' : calmColor,
             animation: hasThreat ? 'pulse-dot 0.5s ease-in-out infinite' : undefined,
           }}
         />
@@ -105,11 +108,11 @@ export default function AlertsPanel() {
             {soundEnabled ? '🔔' : '🔕'}
           </button>
           <span className="text-[9px] font-normal normal-case tracking-normal"
-            style={{ color: hasThreat ? 'var(--red)' : 'var(--green)' }}
+            style={{ color: hasThreat ? 'var(--red)' : calmColor }}
           >
             {hasThreat
               ? `${data?.activeCount || 0} ALERT${drones.length ? ` · ${drones.length} TRK` : ''}`
-              : 'ALL CLEAR'}
+              : feedDown ? 'NO DATA' : loading ? 'CHECKING' : 'ALL CLEAR'}
           </span>
         </div>
       </div>
@@ -180,7 +183,14 @@ export default function AlertsPanel() {
         ) : drones.length > 0 ? (
           // Drones inbound but no oblast siren active — the LIVE TRACKS section above covers it
           <div className="px-3 py-2 text-[9px] text-(--text-secondary)">
-            No oblast air-raid sirens active · tracking {drones.length} inbound threat{drones.length > 1 ? 's' : ''} above
+            {feedDown ? 'Siren feed unavailable' : 'No oblast air-raid sirens active'} · tracking {drones.length} inbound threat{drones.length > 1 ? 's' : ''} above
+          </div>
+        ) : feedDown ? (
+          <div className="flex flex-col items-center justify-center h-full p-4 text-center">
+            <div className="text-sm font-bold text-(--amber) mb-1">SIREN FEED UNAVAILABLE</div>
+            <div className="text-[9px] text-(--text-secondary)">
+              {alertSystemName} is not returning current data. This is not an all clear.
+            </div>
           </div>
         ) : (
           <div className="flex flex-col items-center justify-center h-full p-4">

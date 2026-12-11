@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 
 import { getConflictFromRequest } from '@/lib/conflicts';
-import type { NavalVessel } from '@/lib/types/api';
+import { toNavalVessel } from '@/lib/ships';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,8 +10,7 @@ export async function GET(req: Request) {
   try {
     // Curated known naval positions from public OSINT / Navy reports.
     // No live AIS feed — warships routinely disable AIS in conflict zones.
-    const now = new Date().toISOString();
-    const ships: NavalVessel[] = server.ships.map(s => ({ ...s, lastReported: now }));
+    const ships = server.ships.map(toNavalVessel);
     const regions = server.shipRegions.map(name => ({ name }));
 
     return NextResponse.json({
@@ -19,8 +18,8 @@ export async function GET(req: Request) {
       totalTracked: ships.length,
       ships,
       source: 'OSINT / Public Naval Reports',
-      updated: now,
-      note: 'Positions approximate - based on last known public reports',
+      updated: new Date().toISOString(),
+      note: 'Positions approximate - see lastReported on each vessel (null = date unknown)',
     }, {
       headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=120' },
     });

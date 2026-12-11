@@ -2,6 +2,7 @@
 
 import { useConflictFeed, formatPrice } from '@/lib/hooks';
 import type { OilData } from '@/lib/types/api';
+import ThreatLevel from './ThreatLevel';
 
 export default function MetricsBar() {
   const { data: oilData } = useConflictFeed<OilData[]>('/api/oil', 600000);
@@ -26,13 +27,6 @@ export default function MetricsBar() {
       value: natGas ? `$${formatPrice(natGas.price)}` : '---',
       change: natGas?.changePercent || 0,
     },
-    {
-      label: 'THREAT LEVEL',
-      value: 'ELEVATED',
-      change: 0,
-      isThreat: true,
-      threatClass: 'threat-elevated',
-    },
   ];
 
   return (
@@ -40,16 +34,14 @@ export default function MetricsBar() {
       {metrics.map((m, i) => (
         <div
           key={i}
-          className="flex items-center gap-3 px-4 py-2 border-r border-(--border-color) last:border-r-0 whitespace-nowrap"
+          className="flex items-center gap-2 px-2 2xl:gap-3 2xl:px-4 py-2 border-r border-(--border-color) whitespace-nowrap"
         >
           <span className="text-[10px] text-(--text-secondary) tracking-wider">
             {m.label}
           </span>
           <span
             className={`text-sm font-bold ${
-              m.isThreat
-                ? m.threatClass
-                : m.change > 0
+              m.change > 0
                 ? 'value-up'
                 : m.change < 0
                 ? 'value-down'
@@ -58,7 +50,7 @@ export default function MetricsBar() {
           >
             {m.value}
           </span>
-          {!m.isThreat && m.change !== 0 && (
+          {m.change !== 0 && (
             <span
               className={`text-[10px] ${
                 m.change > 0 ? 'value-up' : 'value-down'
@@ -70,6 +62,7 @@ export default function MetricsBar() {
           )}
         </div>
       ))}
+      <ThreatLevel />
     </div>
   );
 }

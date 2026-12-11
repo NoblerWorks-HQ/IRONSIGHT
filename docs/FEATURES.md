@@ -10,7 +10,8 @@ Every panel and map layer polls a Next API route through `useConflictFeed` ([src
 - **Themes** - header control beside the theater toggle: one button cycles seven accent presets (Mono default, Cyan, Amber, NVG, Red, Violet, Ice; swatch always shown, name on wide screens and in the accessible name), one flips light / dark mode. Stored in `localStorage` (`ironsight-theme`, `ironsight-mode`) and applied by an inline script before hydration, so there is no flash; with nothing saved the page is Mono on pure black (light mode: pure white); surfaces, borders and the map are neutral grey in every preset. The accent is chrome only: alert red, ok green, warning amber, high orange and the data colours (aircraft blue, naval cyan, purple) keep their meaning in every preset and only change shade in light mode. Colours: `[data-theme]` / `[data-mode]` blocks in [src/app/globals.css](../src/app/globals.css); presets: [src/lib/theme.ts](../src/lib/theme.ts); WCAG AA for every preset in both modes is pinned by `tests/theme-contrast.test.mjs`. [src/components/ThemeSwitcher.tsx](../src/components/ThemeSwitcher.tsx), [src/lib/theme-context.tsx](../src/lib/theme-context.tsx)
 - **App icon** - the landing site's red crosshair mark as `src/app/icon.svg` (strokes thickened at 24 px and below), `apple-icon.png` (180 px) and `favicon.ico` (16 / 32 / 48, with a thicker 16 px frame).
 - **Theater clocks** - Zulu (UTC) time plus six per-theater city clocks (Iran / Israel: DC, LON, TLV, THR, RYD, BJS; Russia / Ukraine: DC, LON, KYIV, MSK, WAW, BER), ticking every second. [src/components/panels/ThreatClock.tsx](../src/components/panels/ThreatClock.tsx)
-- **Header metrics bar** - WTI, Brent and natural gas prices with daily change (from `api/oil`), plus a THREAT LEVEL tile that is a fixed "ELEVATED" label, not computed from any feed. [src/components/panels/MetricsBar.tsx](../src/components/panels/MetricsBar.tsx)
+- **Header metrics bar** - WTI, Brent and natural gas prices with daily change (from `api/oil`), plus the THREAT LEVEL tile. [src/components/panels/MetricsBar.tsx](../src/components/panels/MetricsBar.tsx)
+- **Threat level** - LOW / GUARDED / ELEVATED / HIGH / CRITICAL (20-point bands of a 0-100 score), computed in the browser from responses the panels already fetched, so it adds no upstream calls. Points: areas under air-raid alert (30), high-severity strike headlines in 24h (25), live drone / missile tracks (15, Russia / Ukraine only), the worst chokepoint drop vs last year (15), the worst country internet drop (15). A failed or old feed is left out of the total and the tile says PARTIAL; under half the weight live shows NO DATA. Alerts open for over 24h are not counted. Click the tile for the breakdown. It is an activity heuristic, not an assessment. [src/lib/threat.ts](../src/lib/threat.ts), [src/components/panels/ThreatLevel.tsx](../src/components/panels/ThreatLevel.tsx)
 - **Session uptime and status bar** - session timer and LIVE indicator in the header; a footer listing feeds and the theater's alert system name. [src/app/page.tsx](../src/app/page.tsx)
 
 ## Map
@@ -36,8 +37,10 @@ Every panel and map layer polls a Next API route through `useConflictFeed` ([src
 ## Military tracking
 
 - **Military airspace** - adsb.lol military feed filtered to the theater bounding box, merged with a regional feed filtered by military / interesting flags, military callsigns (known prefix + mission number), exact ICAO type designators and US military hex ranges; each aircraft classified by role. Polls every 3 min. [src/components/panels/FlightsPanel.tsx](../src/components/panels/FlightsPanel.tsx), [src/app/api/flights/route.ts](../src/app/api/flights/route.ts)
-- **Naval tracker** - a curated, static list of known vessel positions from public reports in each theater config (no live AIS feed; positions approximate), grouped by region (Persian Gulf, Red Sea, Eastern Med, Arabian Sea; or Black Sea, Sea of Azov, Eastern Med, Kerch Strait). [src/components/panels/NavalPanel.tsx](../src/components/panels/NavalPanel.tsx), [src/app/api/ships/route.ts](../src/app/api/ships/route.ts)
-- **Satellite thermal detect** - NASA FIRMS VIIRS 24-hour global fire CSV filtered to the theater bounding box, top 100 by fire radiative power, with intensity (low to extreme) and a "possible explosion" flag for very high FRP and brightness. Polls every 10 min. [src/components/panels/SatellitePanel.tsx](../src/components/panels/SatellitePanel.tsx), [src/app/api/fires/route.ts](../src/app/api/fires/route.ts)
+- **Naval tracker** - a curated, static list of vessels in each theater config (no live AIS feed). Each vessel shows the date of the public report that placed it ("as of Dec 7, 2026", linked from the map popup) or "date unknown"; undated or 30+ day old positions are amber in the panel and dimmed on the map. US Navy entries come from the USNI Fleet Tracker, which names only the sea area, so the exact point is approximate. [src/components/panels/NavalPanel.tsx](../src/components/panels/NavalPanel.tsx), [src/lib/ships.ts](../src/lib/ships.ts), [src/app/api/ships/route.ts](../src/app/api/ships/route.ts)
+- **Shipping lanes** - IMF PortWatch daily transits (Hormuz, Bab el-Mandeb, Suez; or Bosporus, Kerch): 7-day average vs the same week last year, with the newest published day (about 4 days behind). AIS-based, so ships running dark are missed. Polls every hour. [src/components/panels/ChokepointsPanel.tsx](../src/components/panels/ChokepointsPanel.tsx), [src/lib/chokepoints.ts](../src/lib/chokepoints.ts)
+- **Internet status** - IODA (Georgia Tech) reachability per country: responding hosts and announced BGP routes as a share of the 7-day median, rated NORMAL (95%+), DEGRADED, OUTAGE (under 80%) or BLACKOUT (under 50%) by the worse of the two. A shutdown longer than a few days becomes the baseline. Polls every 10 min. [src/components/panels/ConnectivityPanel.tsx](../src/components/panels/ConnectivityPanel.tsx), [src/lib/connectivity.ts](../src/lib/connectivity.ts)
+- **Satellite thermal detect** - NASA FIRMS VIIRS 24-hour global fire CSV (NOAA-20, falling back to NOAA-21) filtered to the theater bounding box, top 100 by fire radiative power, with intensity (low to extreme) and a "possible explosion" flag for very high FRP and brightness. Polls every 10 min. [src/components/panels/SatellitePanel.tsx](../src/components/panels/SatellitePanel.tsx), [src/app/api/fires/route.ts](../src/app/api/fires/route.ts)
 
 ## Markets
 
@@ -53,7 +56,9 @@ One Next route per upstream feed, under `src/app/api/<name>/route.ts`, all `GET`
 | Route | Upstream | Per theater | Used by | Client poll |
 |---|---|---|---|---|
 | `api/alerts` | Tzeva Adom (`api.tzevaadom.co.il`) or alerts.com.ua | yes | AlertsPanel, map | 15 s |
+| `api/chokepoints` | IMF PortWatch (ArcGIS), cached 1 h | yes | ChokepointsPanel, threat level | 1 h |
 | `api/conflicts` | Google News RSS | yes | ConflictFeed, map | 3 min |
+| `api/connectivity` | IODA v2, cached 10 min | yes | ConnectivityPanel, threat level | 10 min |
 | `api/crypto` | CoinGecko | no | CryptoPanel | 10 min |
 | `api/drones` | Neptun (`neptun.in.ua`), Russia / Ukraine only | yes | AlertsPanel, map | 20 s |
 | `api/fires` | NASA FIRMS VIIRS CSV | yes | SatellitePanel | 10 min |
@@ -69,4 +74,5 @@ One Next route per upstream feed, under `src/app/api/<name>/route.ts`, all `GET`
 
 ## Known mismatches in the code (not fixed here)
 
-- The header THREAT LEVEL is hard-coded "ELEVATED".
+- The "possible explosion" flag in `api/fires` can never be set: it needs brightness over 380 K and the sensor tops out at 367 K.
+- `api/alerts` for Russia / Ukraine returns no alerts while alerts.com.ua is frozen (since 2026-11-07); the panel says the feed is unavailable.

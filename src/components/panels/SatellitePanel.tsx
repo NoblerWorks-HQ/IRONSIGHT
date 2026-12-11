@@ -78,12 +78,16 @@ export default function SatellitePanel() {
               <div key={i} className="loading-shimmer h-10 rounded-sm" />
             ))}
           </div>
-        ) : data?.events.length === 0 ? (
+        ) : !data || data.error ? (
+          <div className="p-4 text-center text-(--amber) text-xs">
+            NASA FIRMS unavailable
+          </div>
+        ) : data.events.length === 0 ? (
           <div className="p-4 text-center text-(--text-secondary) text-xs">
             No thermal anomalies detected in region
           </div>
         ) : (
-          data?.events.slice(0, 30).map((event, i) => {
+          data.events.slice(0, 30).map((event, i) => {
             const region = getRegion(event.lat, event.lon, regionBoxes, defaultRegion);
             return (
               <div

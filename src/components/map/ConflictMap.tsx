@@ -5,6 +5,7 @@ import { useConflictFeed } from '@/lib/hooks';
 import { useConflict } from '@/lib/conflicts/context';
 import type { ColorMatchRule } from '@/lib/conflicts';
 import { esc } from '@/lib/escapeHtml';
+import { shipReportAge } from '@/lib/ships';
 import { addStrikeMarker, geocodeStrike } from './strike-position';
 import type { FlightData, NavalData, AlertData, StrikeEvent as StrikeData, TelegramData, DroneData } from '@/lib/types/api';
 import type { ConflictEvent } from '@/types';
@@ -221,6 +222,9 @@ export default function ConflictMap({ className }: MapProps) {
     };
   }, [mounted]);
 
+  // Every layer effect below lists `mounted`: a feed can answer before Leaflet
+  // has loaded, and would otherwise stay undrawn until its next poll.
+
   // === COUNTRY LAND, COASTLINES AND BORDERS ===
   // Natural Earth 1:50m countries (world-atlas TopoJSON), lazy-loaded with the map and
   // drawn as SVG in their own pane under every overlay. Colours come from CSS
@@ -426,7 +430,7 @@ export default function ConflictMap({ className }: MapProps) {
       html += `</div>`;
       marker.setPopupContent(html);
     });
-  }, [conflicts, alerts]);
+  }, [mounted, conflicts, alerts]);
 
   // City/air/naval visibility toggles
   useEffect(() => { if (mapRef.current && cityLayerRef.current) { showCities ? mapRef.current.addLayer(cityLayerRef.current) : mapRef.current.removeLayer(cityLayerRef.current); } }, [showCities]);
@@ -537,7 +541,7 @@ export default function ConflictMap({ className }: MapProps) {
       }
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [flights, showTrailForAircraft, hideTrail]);
+  }, [mounted, flights, showTrailForAircraft, hideTrail]);
 
   // === NAVAL ===
   useEffect(() => {
@@ -552,7 +556,9 @@ export default function ConflictMap({ className }: MapProps) {
       if (existing) {
         animateMarker(existing, ship.lat, ship.lon, 3000);
       } else {
+        const age = shipReportAge(ship.lastReported);
         const marker = L!.marker([ship.lat, ship.lon], {
+          opacity: age.stale ? 0.5 : 1,
           icon: L!.divIcon({
             className: 'naval-marker',
             html: `<div style="font-size:${isSub ? '10px' : '13px'};filter:drop-shadow(0 0 4px ${esc(color)});color:${esc(color)};line-height:1;">${isSub ? '▼' : '⛴'}</div>`,
@@ -563,7 +569,8 @@ export default function ConflictMap({ className }: MapProps) {
           <div style="font-family:monospace;font-size:11px;color:#000;min-width:180px;">
             <strong style="color:${esc(color)}">${esc(ship.name)}</strong><br/>
             ${esc(ship.hull)} &bull; ${esc(ship.class)}<br/>Type: ${esc(ship.type)}<br/>Navy: ${esc(ship.navy)}<br/>
-            Status: ${esc(ship.status)}<br/>Region: ${esc(ship.region)}${ship.group ? `<br/>Group: ${esc(ship.group)}` : ''}
+            Status: ${esc(ship.status)}<br/>Region: ${esc(ship.region)}${ship.group ? `<br/>Group: ${esc(ship.group)}` : ''}<br/>
+            Position ${esc(age.label)}, approximate${ship.sourceUrl ? ` (<a href="${esc(ship.sourceUrl)}" target="_blank" rel="noopener noreferrer">report</a>)` : ''}
           </div>
         `);
         marker.bindTooltip(esc(ship.name), { direction: 'top', offset: [0, -8], className: 'naval-label' });
@@ -575,7 +582,7 @@ export default function ConflictMap({ className }: MapProps) {
       if (!currentNames.has(id)) { navalLayerRef.current!.removeLayer(marker); navalMarkersRef.current.delete(id); }
     });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [naval]);
+  }, [mounted, naval]);
 
   // === LIVE DRONE / MISSILE TRACKS (Neptun) — always on, drones + missiles together ===
   useEffect(() => {
@@ -638,7 +645,7 @@ export default function ConflictMap({ className }: MapProps) {
         droneTrailsRef.current.delete(id);
       }
     });
-  }, [droneData]);
+  }, [mounted, droneData]);
 
   // === ALERTS with missile arcs ===
   useEffect(() => {
@@ -728,7 +735,7 @@ export default function ConflictMap({ className }: MapProps) {
       }
     }
     prevAlertStatusRef.current = alerts?.status || 'CLEAR';
-  }, [alerts]);
+  }, [mounted, alerts]);
 
   // === STRIKE MARKERS from conflict feed, strikes API, AND Telegram ===
   useEffect(() => {
@@ -833,7 +840,7 @@ export default function ConflictMap({ className }: MapProps) {
     });
 
     console.log(`[MAP] Plotted ${plotted.size} strike markers`);
-  }, [conflicts, strikes, telegram]);
+  }, [mounted, conflicts, strikes, telegram]);
 
   // === MISSILE RANGE RINGS ===
   useEffect(() => {
