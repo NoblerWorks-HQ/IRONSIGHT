@@ -3,7 +3,7 @@
 // of several upstream siren services is most current. Times are Kyiv local.
 
 // Ukrainian name -> the name used in the map's alertCities table.
-const REGIONS: Record<string, string> = {
+export const REGIONS: Record<string, string> = {
   'Вінницька область': 'Vinnytsia oblast',
   'Волинська область': 'Volyn oblast',
   'Дніпропетровська область': 'Dnipropetrovsk oblast',

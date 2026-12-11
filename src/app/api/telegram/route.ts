@@ -1,13 +1,8 @@
 import { NextResponse } from 'next/server';
-import { translateFreeText } from '@/lib/hebrew';
+import { translate } from '@/lib/translate';
 import { getConflictFromRequest } from '@/lib/conflicts';
 import { extractTelegramText } from '@/lib/telegramText';
 import type { TelegramPost } from '@/lib/types/api';
-
-// Detect non-Latin scripts (Hebrew, Arabic, Farsi, Cyrillic, etc.)
-function hasNonLatinText(text: string): boolean {
-  return /[\u0590-\u05FF\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF\u0400-\u04FF]/.test(text);
-}
 
 export const dynamic = 'force-dynamic';
 
@@ -23,6 +18,8 @@ const latestKnownIds: Record<string, number> = {};
 const POST_CACHE_MAX = 5000;
 const postCache = new Map<string, { text: string; date: string }>();
 
+// Returns the original text. Most calls only probe for the newest post id, so
+// translation waits until a post is about to be shown.
 async function fetchPost(channel: string, postId: number): Promise<{ text: string; date: string } | null> {
   const cacheKey = `${channel}/${postId}`;
   const cached = postCache.get(cacheKey);
@@ -39,17 +36,11 @@ async function fetchPost(channel: string, postId: number): Promise<{ text: strin
 
     const extracted = extractTelegramText(html);
     if (!extracted) return null;
-    let text = extracted;
 
     const dateMatch = html.match(/<time[^>]*datetime="([^"]+)"/);
     const date = dateMatch ? dateMatch[1] : new Date().toISOString();
 
-    // Auto-translate non-Latin text (Hebrew, Farsi, Arabic, etc.)
-    if (hasNonLatinText(text)) {
-      text = await translateFreeText(text);
-    }
-
-    const result = { text, date };
+    const result = { text: extracted, date };
     postCache.set(cacheKey, result);
     if (postCache.size > POST_CACHE_MAX) {
       const oldest = postCache.keys().next().value;
@@ -135,7 +126,10 @@ export async function GET(req: Request) {
       // Fetch only latest 3 posts in parallel
       const ids = [latestId, latestId - 1, latestId - 2].filter(id => id > 0);
       const results = await Promise.allSettled(
-        ids.map(id => fetchPost(channel.name, id))
+        ids.map(async id => {
+          const post = await fetchPost(channel.name, id);
+          return post && { date: post.date, ...(await translate(post.text)) };
+        })
       );
 
       results.forEach((r, i) => {
@@ -146,6 +140,7 @@ export async function GET(req: Request) {
             color: channel.color,
             postId: ids[i],
             text: r.value.text,
+            untranslated: !r.value.ok,
             date: r.value.date,
             url: `https://t.me/${channel.name}/${ids[i]}`,
           });

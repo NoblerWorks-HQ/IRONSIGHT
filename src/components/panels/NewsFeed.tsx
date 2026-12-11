@@ -8,6 +8,7 @@ export default function NewsFeed() {
   const { config } = useConflict();
   const SOURCE_COLORS = config.client.sourceColors;
   const { data: news, loading, lastUpdated } = useConflictFeed<NewsItem[]>('/api/news', 90000);
+  const untranslated = news?.filter(n => n.untranslated).length ?? 0;
   useTick(15000);
 
   return (
@@ -16,6 +17,11 @@ export default function NewsFeed() {
         <span className="status-dot" />
         LIVE INTEL FEED
         <span className="ml-auto text-[9px] text-(--text-secondary) font-normal normal-case tracking-normal">
+          {untranslated > 0 && (
+            <span className="text-(--amber)" title="The translation service is off, refusing requests or not answering. These items show their original text.">
+              {untranslated} not translated ·{' '}
+            </span>
+          )}
           {news?.length || 0} items · {lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}
         </span>
       </div>

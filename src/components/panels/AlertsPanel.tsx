@@ -177,6 +177,9 @@ export default function AlertsPanel() {
                 <div className="text-[9px] text-(--text-secondary) mt-0.5">
                   {alert.locations.join(', ')}
                 </div>
+                {alert.untranslated && (
+                  <div className="text-[9px] text-(--amber) mt-0.5">Translation unavailable: showing the original text</div>
+                )}
               </div>
             ))}
           </>

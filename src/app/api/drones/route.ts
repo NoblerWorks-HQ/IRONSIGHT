@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { fetchWithTimeout } from '@/lib/fetcher';
-import { translateFreeText } from '@/lib/hebrew';
+import { neptunText, placeName } from '@/lib/neptunText';
+import { translate } from '@/lib/translate';
 import { getConflictFromRequest } from '@/lib/conflicts';
 import type { Drone } from '@/lib/types/api';
 
@@ -9,8 +10,8 @@ export const dynamic = 'force-dynamic';
 // Real-time drone / missile track tracker.
 // Provider: Neptun (neptun.in.ua) — free public JSON, no API key.
 // Each track carries a threat_type (shahed, recon, missile...), live position,
-// heading, a movement trail, and a confidence score. Ukrainian text is
-// translated to English (cached).
+// heading, a movement trail, and a confidence score. Its usual wording is put into
+// English locally; only unfamiliar text goes to the translator.
 
 // Classify a track into a display label + color. Neptun's threat_type is coarse
 // (only "shahed" / "raketa"), so we also inspect the original Ukrainian text
@@ -24,34 +25,6 @@ function threatMeta(type: string, text: string): { label: string; color: string 
   if (/крилат|крылат|cruise|калібр|калибр|kalibr|раке|raket|missile|ракет|kh-?\d|х-?\d/.test(s)) return { label: 'Cruise Missile', color: '#ff0044' };
   if (/зліт|взлет|пуск|launch|takeoff|міг|\bmig\b|ту-?95|tu-?95/.test(s)) return { label: 'Launch / Takeoff', color: '#ffcc00' };
   return { label: 'Air Threat', color: '#ff6600' };
-}
-
-// Translation cache — Ukrainian place/text strings repeat across polls.
-// Bounded (oldest evicted first) so a long-running container does not leak.
-const TR_CACHE_MAX = 2000;
-const trCache = new Map<string, string>();
-async function tr(text: string): Promise<string> {
-  if (!text) return '';
-  const hit = trCache.get(text);
-  if (hit) return hit;
-  // Only hit the translator for Cyrillic text
-  if (!/[Ѐ-ӿ]/.test(text)) return text;
-  try {
-    const out = await translateFreeText(text);
-    // Only cache genuine translations — never cache a failure (returns input),
-    // so a cold-start timeout retries on the next poll instead of sticking.
-    if (out && out !== text) {
-      trCache.set(text, out);
-      if (trCache.size > TR_CACHE_MAX) {
-        const oldest = trCache.keys().next().value;
-        if (oldest !== undefined) trCache.delete(oldest);
-      }
-      return out;
-    }
-    return text;
-  } catch {
-    return text;
-  }
 }
 
 interface NeptunMarker {
@@ -93,7 +66,8 @@ export async function GET(req: Request) {
         .filter(m => typeof m.lat === 'number' && typeof m.lng === 'number')
         .map(async (m): Promise<Drone> => {
           const meta = threatMeta(m.threat_type || '', m.text || '');
-          const [place, text] = await Promise.all([tr(m.place || ''), tr(m.text || '')]);
+          const place = placeName(m.place || '');
+          const text = neptunText(m.text || '') ?? (await translate(m.text || '', { urgent: true })).text;
           const trail: [number, number][] = Array.isArray(m.positions)
             ? m.positions.filter(p => typeof p.lat === 'number' && typeof p.lng === 'number')
                 .slice(-20).map(p => [p.lat, p.lng] as [number, number])

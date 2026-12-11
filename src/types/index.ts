@@ -4,6 +4,7 @@ export interface NewsItem {
   source: string;
   pubDate: string;
   category?: string;
+  untranslated?: boolean; // title is still in its original language
 }
 
 export interface OilPrice {

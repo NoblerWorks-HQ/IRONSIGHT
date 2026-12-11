@@ -4,6 +4,10 @@ Notable user-visible changes. Newest first.
 
 ## 2026-12-10
 
+- **Translation stops getting itself blocked.** Telegram posts are translated only when shown, not while searching for the newest one, and no text is sent twice: 226 requests where the old code sent 1,000 in the same test. A refusal pauses requests for at least 10 minutes, and a failed translation is retried later instead of being kept.
+- **Untranslated text is labelled.** The news, Telegram and alert panels say when text is still in its original language.
+- **Translation can use your own LibreTranslate server**, or be turned off (README, "Translation"). Requests no longer pretend to be a desktop browser.
+- **Ukrainian drone tracks need no translation service.** Place names and the usual wording are put into English locally.
 - **Naval positions show their real date.** Every vessel used to be stamped with the current time. Each now shows the date of the report that placed it, or "date unknown". The US Navy list was years out of date and is replaced from the USNI Fleet Tracker of 2026-12-07.
 - **Threat level is computed.** The header tile was a fixed "ELEVATED"; it is now a 0-100 score from the live feeds, with a breakdown on click.
 - **New panels:** Shipping Lanes (IMF PortWatch) and Internet Status (IODA). Energy and Crypto now share a column.

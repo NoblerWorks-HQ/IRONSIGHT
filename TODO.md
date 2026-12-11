@@ -14,6 +14,13 @@ Ideas and public sources only: koala73/worldmonitor is AGPL-3.0 and this repo is
 - [ ] low - The non-US vessels (8 Iran / Israel, 11 Russia / Ukraine) still have no report date; add `reportedAt` + `sourceUrl` when a source is found.
 - [ ] low - GPS jamming layer (gpsjam.org) and Ukraine front line (DeepState): ask about reuse terms before building.
 
+## Translation (2026-12-10, issue #5)
+
+- [x] 2026-12-10 Shared translator with cache, back-off and a visible "not translated" state; LibreTranslate or off by env var.
+- [ ] Patrick: decide the default for #5 (Google's undocumented endpoint is still it), then reply on and close the issue.
+- [ ] LibreTranslate is tested against a stub only; try it once against a real server.
+- [ ] 🔴 Telegram shows years-old posts: in 35 of 70 channels the newest one shown is over 2 days old, some from 2017. `findLatestPostId` assumes ids have no gaps. Try `t.me/s/<channel>` (latest posts in one request), which would also close the "~20 t.me requests" item below. Same pass: decode `&nbsp;` and numeric entities.
+
 ## Security audit 2026-12-06
 
 - [x] ✅ 2026-12-06 Security audit 2026-12-06: `next.config.ts` security headers (CSP with inline scripts allowed for Next hydration, nosniff, X-Frame-Options DENY + frame-ancestors, Referrer-Policy) and `poweredByHeader: false`.

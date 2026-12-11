@@ -6,6 +6,7 @@ import { withAlpha } from '@/lib/color';
 
 export default function TelegramPanel() {
   const { data, loading, lastUpdated } = useConflictFeed<TelegramData>('/api/telegram', 60000);
+  const untranslated = data?.posts.filter(p => p.untranslated).length ?? 0;
 
   return (
     <div className="panel h-full flex flex-col">
@@ -13,6 +14,11 @@ export default function TelegramPanel() {
         <span className="status-dot" style={{ background: 'var(--accent)' }} />
         TELEGRAM OSINT (UNVERIFIED)
         <span className="ml-auto text-[9px] text-(--text-secondary) font-normal normal-case tracking-normal">
+          {untranslated > 0 && (
+            <span className="text-(--amber)" title="The translation service is off, refusing requests or not answering. These items show their original text.">
+              {untranslated} not translated ·{' '}
+            </span>
+          )}
           {data?.posts.length || 0} posts // {data?.channels.length || 0} channels{lastUpdated ? ` // ${new Date(lastUpdated).toLocaleTimeString()}` : ''}
         </span>
       </div>

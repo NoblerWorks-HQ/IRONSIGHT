@@ -9,6 +9,7 @@ export interface TelegramPost {
   color: string;
   postId: number;
   text: string;
+  untranslated: boolean; // text is still in its original language
   date: string;
   url: string;
 }
@@ -82,7 +83,7 @@ export interface Drone {
   lng: number;
   heading: number; // degrees
   count: number;
-  place: string; // translated destination/place
+  place: string; // destination/place in Latin letters
   text: string; // translated description
   time: string;
   confidence: number; // 0-100
@@ -103,6 +104,7 @@ export interface AlertEvent {
   type: string;
   threat: string;
   threatOriginal: string;
+  untranslated?: boolean; // some of the text is still in its original language
   locations: string[];
   locationsOriginal: string[];
   source: string;

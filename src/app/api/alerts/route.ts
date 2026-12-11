@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { fetchWithTimeout } from '@/lib/fetcher';
-import { translateHebrew, translateCities, isHebrew, translateFreeText, CITY_TRANSLATIONS } from '@/lib/hebrew';
+import { translateHebrew, translateCities, CITY_TRANSLATIONS } from '@/lib/hebrew';
+import { translate } from '@/lib/translate';
 import { getConflictFromRequest } from '@/lib/conflicts';
 import { parseUkraineAlerts } from '@/lib/ukraineAlerts';
 import type { AlertEvent } from '@/lib/types/api';
@@ -115,14 +116,14 @@ async function fetchTzevaAdomAlerts(sourceLabel: string): Promise<ProviderResult
     if (!isTimeout) console.error('Tzeva Adom fetch error:', err);
   }
 
-  // Fallback: use Google Translate for any remaining Hebrew text the dictionary missed
+  // Fallback for any Hebrew the dictionary missed
   await Promise.all(alerts.map(async (alert) => {
-    if (isHebrew(alert.threat)) {
-      alert.threat = await translateFreeText(alert.threat);
-    }
-    alert.locations = await Promise.all(
-      alert.locations.map(loc => isHebrew(loc) ? translateFreeText(loc) : Promise.resolve(loc))
+    const [threat, ...locations] = await Promise.all(
+      [alert.threat, ...alert.locations].map(text => translate(text, { urgent: true }))
     );
+    alert.threat = threat.text;
+    alert.locations = locations.map(l => l.text);
+    alert.untranslated = !threat.ok || locations.some(l => !l.ok);
   }));
 
   return { alerts, ok };

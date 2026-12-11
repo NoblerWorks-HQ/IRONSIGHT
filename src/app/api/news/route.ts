@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { fetchWithTimeout, parseXML, getTextContent } from '@/lib/fetcher';
-import { isHebrew, translateFreeText } from '@/lib/hebrew';
+import { isHebrew } from '@/lib/hebrew';
+import { translate } from '@/lib/translate';
 import { getConflictFromRequest } from '@/lib/conflicts';
 import type { NewsItem } from '@/types';
 
@@ -96,17 +97,11 @@ export async function GET(req: Request) {
     .filter(isRelevant);
 
   // Translate Hebrew titles to English
-  const hebrewItems = allNews.filter(item => isHebrew(item.title));
-  if (hebrewItems.length > 0) {
-    const translations = await Promise.allSettled(
-      hebrewItems.map(item => translateFreeText(item.title))
-    );
-    translations.forEach((result, i) => {
-      if (result.status === 'fulfilled' && result.value !== hebrewItems[i].title) {
-        hebrewItems[i].title = result.value;
-      }
-    });
-  }
+  await Promise.all(allNews.filter(item => isHebrew(item.title)).map(async item => {
+    const { text, ok } = await translate(item.title);
+    item.title = text;
+    item.untranslated = !ok;
+  }));
 
   // Deduplicate by title similarity (exact match after lowercasing)
   const seen = new Set<string>();

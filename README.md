@@ -93,7 +93,7 @@ Full feature list and the API route table: [docs/FEATURES.md](docs/FEATURES.md).
 | Ubilling | Ukrainian oblast air-raid alerts | ubilling.net.ua | Free, no key |
 | Neptun | Ukraine real-time drone/missile/KAB tracks | neptun.in.ua | Free, no key |
 | Google News RSS | Keyword/location-scoped news aggregation | Google | Free, no key |
-| Google Translate | Hebrew/Arabic/Farsi + Ukrainian/Russian translation | Google (unofficial) | Free, no key |
+| Google Translate | Hebrew/Arabic/Farsi + Ukrainian/Russian translation ([replaceable](#translation)) | Google (unofficial) | Free, no key |
 | Telegram | Public channel posts via embed scraping | Telegram | Free, no key |
 
 ### Map
@@ -194,6 +194,18 @@ docker build -t ironsight .
 docker run --rm -p 3000:3000 ironsight
 ```
 
+### Translation
+
+By default, foreign-language text goes to Google's free endpoint, which is undocumented and refuses callers that ask too often. Each text is sent once, a refusal pauses requests for at least 10 minutes, and the panels say how many items are not translated.
+
+| Variable | Effect |
+|---|---|
+| `LIBRETRANSLATE_URL` | Use a [LibreTranslate](https://docs.libretranslate.com/) server instead, for example `http://localhost:5000`. It is free to self-host and has a documented API |
+| `LIBRETRANSLATE_API_KEY` | Only if that server requires a key |
+| `TRANSLATE=off` | Never translate; show the original text |
+
+With Docker, `localhost` is the container itself, so use an address the container can reach.
+
 To use a different host port, map it (e.g. `-p 8080:3000`) or edit the `ports` mapping in `docker-compose.yml`.
 
 ## Tech Stack
@@ -221,7 +233,7 @@ IRONSIGHT is a **viewer**, not a data owner. Every feed, dataset, headline, aler
 - **Internet outages:** [IODA](https://ioda.inetintel.cc.gatech.edu/), Georgia Institute of Technology
 - **Markets / energy:** Yahoo Finance; **crypto:** [CoinGecko](https://www.coingecko.com/); **prediction markets:** [Polymarket](https://polymarket.com/)
 - **Maps:** [Leaflet](https://leafletjs.com/); land, coastlines and borders from [Natural Earth](https://www.naturalearthdata.com/) via [world-atlas](https://github.com/topojson/world-atlas)
-- **Translation:** Google Translate (unofficial endpoint)
+- **Translation:** Google Translate (unofficial endpoint), or your own [LibreTranslate](https://libretranslate.com/) server
 - **Social OSINT:** public Telegram channels, owned by their respective operators
 
 If you are a provider listed here and would like your source removed or its attribution changed, please [contact us](https://noblerworks.com/).
