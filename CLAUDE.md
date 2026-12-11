@@ -41,3 +41,4 @@ src/
 
 ## Docs stay current
 - Update README, `docs/`, this CLAUDE.md and TODO.md **in the same commit** as the change that makes them wrong, never in a later cleanup. A stale doc is a bug.
+- **Analytics + cookie banner**: `site/site-analytics.js` is a byte-identical copy of `engineering-standards/scripts/templates/site-analytics.js` (edit there, copy to all seven content sites). Nothing loads from Google before Accept; it does nothing off our own domain. New `site/` pages need its `<script>` tag.
