@@ -94,7 +94,7 @@ Full feature list and the API route table: [docs/FEATURES.md](docs/FEATURES.md).
 | Neptun | Ukraine real-time drone/missile/KAB tracks | neptun.in.ua | Free, no key |
 | Google News RSS | Keyword/location-scoped news aggregation | Google | Free, no key |
 | Google Translate | Hebrew/Arabic/Farsi + Ukrainian/Russian translation ([replaceable](#translation)) | Google (unofficial) | Free, no key |
-| Telegram | Public channel posts via embed scraping | Telegram | Free, no key |
+| Telegram | Public channel posts via preview pages | Telegram | Free, no key |
 
 ### Map
 
@@ -119,12 +119,12 @@ BBC Europe, New York Times Europe, Al Jazeera, Reuters World, Fox News World, Wa
 
 ### Telegram Channels
 
-Public channels only, scraped via Telegram's public embed endpoint. Channels are periodically activity-checked; the Russia/Ukraine set was last verified for recent activity in July 2026.
+Public channels only, read from Telegram's public preview pages (`t.me/s/<channel>`). Posts older than 7 days are left out, and the panel shows how many channels are active or unreachable. Both sets were last checked in December 2026.
 
 <details>
 <summary><strong>Iran / Israel theater</strong></summary>
 
-IDF Official, Rocket Alert, Alert Israel, Times of Israel, Abu Ali Express, OSINT Defender, Warfare Analysis, RN Intel, GeoPol Watch, ME Spectator (×2), Hamas-Israel War, PressTV, Iran International, Fars News, Tasnim News, Saberin (IRGC), DefaPress (Iran MOD), IRGC Official, Fotros Resistance, Quds News, Al-Saa EN, The Cradle, Drop Site News, France 24, WAM (UAE), Gulf News (UAE), Ali Bk, Al Jazeera, Bint Jbeil, Kian Meli (Iran).
+IDF Official, Rocket Alert, Times of Israel, Abu Ali Express, OSINT Defender, Warfare Analysis, RN Intel, GeoPol Watch, ME Spectator, Hamas-Israel War, PressTV, Iran International, Fars News, Saberin (IRGC), DefaPress (Iran MOD), IRGC Official, Fotros Resistance, Quds News, Al-Saa EN, The Cradle, Drop Site News, France 24, WAM (UAE), Gulf News (UAE), Ali Bk, Bint Jbeil, Kian Meli (Iran).
 </details>
 
 <details>
@@ -250,7 +250,7 @@ All data is sourced from publicly accessible endpoints. No paywalls are bypassed
 
 ### Unofficial Endpoints
 
-Some data sources rely on **unofficial or undocumented public endpoints**, including but not limited to: Yahoo Finance chart data, Google Translate, Telegram channel embeds, Google News RSS, and community alert/tracking feeds. These endpoints:
+Some data sources rely on **unofficial or undocumented public endpoints**, including but not limited to: Yahoo Finance chart data, Google Translate, Telegram channel previews, Google News RSS, and community alert/tracking feeds. These endpoints:
 
 - Are not officially supported APIs and may violate the respective provider's Terms of Service
 - May stop working, change, or be blocked without notice

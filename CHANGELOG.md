@@ -2,6 +2,12 @@
 
 Notable user-visible changes. Newest first.
 
+## 2026-12-11
+
+- **Telegram shows current posts.** About half the channels were stuck on old posts, some from 2017, because the search for the newest one failed wherever post numbers had gaps. Each channel now takes one request to its preview page. Posts over 7 days old are left out, and the panel shows how many channels are active or unreachable.
+- **Four Telegram channels removed:** "Al Jazeera" no longer exists, "Alert Israel" and "Tasnim News" have no public preview, and "ME Spectator 2" was a duplicate.
+- **Very long posts are translated too.**
+
 ## 2026-12-10
 
 - **Translation stops getting itself blocked.** Telegram posts are translated only when shown, not while searching for the newest one, and no text is sent twice: 226 requests where the old code sent 1,000 in the same test. A refusal pauses requests for at least 10 minutes, and a failed translation is retried later instead of being kept.

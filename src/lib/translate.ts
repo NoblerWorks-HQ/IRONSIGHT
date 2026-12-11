@@ -132,10 +132,12 @@ export function libreTranslate(baseUrl: string, apiKey?: string): Send {
 }
 
 const google: Send = async text => {
-  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=${encodeURIComponent(text)}`;
-  const res = await fetch(url, {
+  // POST, because a long post does not fit in a URL.
+  const res = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t', {
+    method: 'POST',
     headers: { 'User-Agent': 'IronSight/1.0' },
-    signal: AbortSignal.timeout(3_000),
+    body: new URLSearchParams({ q: text }),
+    signal: AbortSignal.timeout(5_000),
     cache: 'no-store',
   });
   const body = (await readJson(res)) as [[string | null][]];

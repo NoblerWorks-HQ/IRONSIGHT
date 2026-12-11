@@ -17,9 +17,10 @@ Ideas and public sources only: koala73/worldmonitor is AGPL-3.0 and this repo is
 ## Translation (2026-12-10, issue #5)
 
 - [x] 2026-12-10 Shared translator with cache, back-off and a visible "not translated" state; LibreTranslate or off by env var.
-- [ ] Patrick: decide the default for #5 (Google's undocumented endpoint is still it), then reply on and close the issue.
+- [x] 2026-12-11 Patrick: Google stays the default, LibreTranslate is opt-in.
 - [ ] LibreTranslate is tested against a stub only; try it once against a real server.
-- [ ] 🔴 Telegram shows years-old posts: in 35 of 70 channels the newest one shown is over 2 days old, some from 2017. `findLatestPostId` assumes ids have no gaps. Try `t.me/s/<channel>` (latest posts in one request), which would also close the "~20 t.me requests" item below. Same pass: decode `&nbsp;` and numeric entities.
+- [x] 2026-12-11 Telegram reads `t.me/s/<channel>`: current posts, one request per channel.
+- [ ] low - 9 channels have not posted for over 7 days (Iran Intl 2023, Hamas-Israel War 2024, Drop Site 2024, Motolko, Grey Zone, Times of Israel, Fars, Kian Meli, Rocket Alert): find their current handles or drop them. Tasnim and Al Jazeera need a working channel.
 
 ## Security audit 2026-12-06
 
@@ -55,7 +56,7 @@ Fleet audit follow-up. Fixed items landed on main 2026-10-02 (local only - this 
 - [x] 2026-10-02 high - README Docker quickstart failed on COPY of nonexistent `public/` (`Dockerfile:34`) - added `public/.gitkeep`; `docker build` verified.
 - [x] 2026-10-02 low - `isConflictKey` accepted prototype keys (`src/lib/conflicts/index.ts:20`) - now `Object.hasOwn`.
 - [x] 2026-10-02 low - Unbounded in-memory caches (`src/app/api/telegram/route.ts:28`, `src/app/api/drones/route.ts:45`) - capped at 5000 / 2000 entries, oldest evicted.
-- [ ] medium - Telegram scraper sends ~20 t.me requests per channel per poll and caches no misses (`src/app/api/telegram/route.ts:80-94`) - memoize the whole response ~45s, cache negative probes briefly, lookahead ~5 with catch-up (effort M).
+- [x] 2026-12-11 medium - Telegram scraper request volume: one request per channel, shared for 45 s.
 - [ ] low - Add `docker build` to CI (`.github/workflows/ci.yml` already runs lint, typecheck, `npm test`, `next build` on every push/PR), so the README Docker quickstart stays proven.
 
 ## Dependencies (2026-10-04)

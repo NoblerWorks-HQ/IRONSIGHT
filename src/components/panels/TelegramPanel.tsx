@@ -6,6 +6,8 @@ import { withAlpha } from '@/lib/color';
 
 export default function TelegramPanel() {
   const { data, loading, lastUpdated } = useConflictFeed<TelegramData>('/api/telegram', 60000);
+  const active = new Set(data?.posts.map(p => p.channel)).size;
+  const unreachable = data?.unreachable ?? [];
   const untranslated = data?.posts.filter(p => p.untranslated).length ?? 0;
 
   return (
@@ -19,7 +21,12 @@ export default function TelegramPanel() {
               {untranslated} not translated ·{' '}
             </span>
           )}
-          {data?.posts.length || 0} posts // {data?.channels.length || 0} channels{lastUpdated ? ` // ${new Date(lastUpdated).toLocaleTimeString()}` : ''}
+          {unreachable.length > 0 && (
+            <span className="text-(--amber)" title={unreachable.join(', ')}>
+              {unreachable.length} unreachable ·{' '}
+            </span>
+          )}
+          {data?.posts.length || 0} posts // <span title="Channels with a post in the last 7 days">{active} of {data?.channels.length || 0} channels</span>{lastUpdated ? ` // ${new Date(lastUpdated).toLocaleTimeString()}` : ''}
         </span>
       </div>
       <div className="flex-1 overflow-y-auto">
@@ -31,7 +38,7 @@ export default function TelegramPanel() {
           </div>
         ) : data?.posts.length === 0 ? (
           <div className="p-4 text-center text-(--text-secondary) text-xs">
-            No recent Telegram posts
+            {unreachable.length > 0 ? 'Telegram is not answering' : 'No Telegram posts in the last 7 days'}
           </div>
         ) : (
           data?.posts.map((post) => (

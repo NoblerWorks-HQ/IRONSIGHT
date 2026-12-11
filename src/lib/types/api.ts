@@ -16,6 +16,7 @@ export interface TelegramPost {
 export interface TelegramData {
   posts: TelegramPost[];
   channels: string[];
+  unreachable: string[]; // labels of channels whose page did not load
   updated: string;
 }
 

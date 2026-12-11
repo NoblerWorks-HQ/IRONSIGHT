@@ -30,7 +30,7 @@ Every panel and map layer polls a Next API route through `useConflictFeed` ([src
 ## Intelligence feeds
 
 - **Live intel feed** - per-theater RSS / Atom news (up to 15 items per feed), relevance-filtered by theater keywords (some sources pass unfiltered), sports / entertainment noise removed, Hebrew titles translated, deduplicated, newest 100. Polls every 90 s. [src/components/panels/NewsFeed.tsx](../src/components/panels/NewsFeed.tsx), [src/app/api/news/route.ts](../src/app/api/news/route.ts)
-- **Telegram OSINT** - latest 3 posts from each configured public channel, scraped from Telegram's embed pages; non-Latin text auto-translated (`src/lib/translate.ts`; the panel counts what could not be). Polls every 60 s. [src/components/panels/TelegramPanel.tsx](../src/components/panels/TelegramPanel.tsx), [src/app/api/telegram/route.ts](../src/app/api/telegram/route.ts)
+- **Telegram OSINT** - latest 3 posts from the past 7 days for each configured public channel, read from Telegram's preview pages, with active and unreachable channel counts; non-Latin text auto-translated (`src/lib/translate.ts`; the panel counts what could not be). Polls every 60 s. [src/components/panels/TelegramPanel.tsx](../src/components/panels/TelegramPanel.tsx), [src/app/api/telegram/route.ts](../src/app/api/telegram/route.ts)
 - **Conflict monitor** - Google News results for the theater's conflict queries, typed STRIKE, DEFENSE, MILITARY, DIPLOMATIC, NUCLEAR, DRONE or REPORT and tagged with a location by keyword rules. Polls every 3 min. [src/components/panels/ConflictFeed.tsx](../src/components/panels/ConflictFeed.tsx), [src/app/api/conflicts/route.ts](../src/app/api/conflicts/route.ts)
 - **Missile / strike tracker** - Google News strike queries classified INTERCEPTION, MISSILE, DRONE, AIRSTRIKE, ROCKET, STRIKE or REPORT with a severity and an attributed country; newest 25. Polls every 2 min. [src/components/panels/StrikesPanel.tsx](../src/components/panels/StrikesPanel.tsx), [src/app/api/strikes/route.ts](../src/app/api/strikes/route.ts)
 
@@ -70,4 +70,4 @@ One Next route per upstream feed, under `src/app/api/<name>/route.ts`, all `GET`
 | `api/regional-alerts` | Google News RSS, per country | yes | RegionalAlertsPanel | 60 s |
 | `api/ships` | None - static list in the theater config | yes | NavalPanel, map | 5 min |
 | `api/strikes` | Google News RSS | yes | StrikesPanel, map | 2 min |
-| `api/telegram` | Telegram public embed pages (`t.me/<channel>/<id>?embed=1`), Google Translate | yes | TelegramPanel, map | 60 s |
+| `api/telegram` | Telegram public preview pages (`t.me/s/<channel>`), Google Translate | yes | TelegramPanel, map | 60 s |
