@@ -124,7 +124,7 @@ Public channels only, read from Telegram's public preview pages (`t.me/s/<channe
 <details>
 <summary><strong>Iran / Israel theater</strong></summary>
 
-IDF Official, Rocket Alert, Times of Israel, Abu Ali Express, OSINT Defender, Warfare Analysis, RN Intel, GeoPol Watch, ME Spectator, Hamas-Israel War, PressTV, Iran International, Fars News, Saberin (IRGC), DefaPress (Iran MOD), IRGC Official, Fotros Resistance, Quds News, Al-Saa EN, The Cradle, Drop Site News, France 24, WAM (UAE), Gulf News (UAE), Ali Bk, Bint Jbeil, Kian Meli (Iran).
+IDF Official, Rocket Alert, Abu Ali Express, OSINT Defender, Warfare Analysis, RN Intel, GeoPol Watch, ME Spectator, PressTV, Iran International, Fars News, Saberin (IRGC), DefaPress (Iran MOD), IRGC Official, Fotros Resistance, Quds News, Al-Saa EN, The Cradle, France 24, WAM (UAE), Gulf News (UAE), Ali Bk, Bint Jbeil, Al Jazeera (Arabic).
 </details>
 
 <details>
@@ -134,9 +134,9 @@ IDF Official, Rocket Alert, Times of Israel, Abu Ali Express, OSINT Defender, Wa
 
 **Ukrainian outlets:** Kyiv Independent, Ukrainska Pravda, UNIAN, Suspilne, Trukha UA, NEXTA, Insider UA, LIGA-adjacent aggregators, BBC Ukraine, Radio Svoboda.
 
-**Ukrainian journalists / independents:** Yuriy Butusov, Serhii Sternenko, Serhii Flash, Lachen, Anton Gerashchenko (EN), Tsaplienko, Motolko (Belarus).
+**Ukrainian journalists / independents:** Yuriy Butusov, Serhii Sternenko, Serhii Flash, Lachen, Anton Gerashchenko (EN), Tsaplienko.
 
-**Russian state / war correspondents:** RIA Novosti, Russian MoD, Readovka, WarGonzo, RV Voenkor, Poddubny, Colonel Cassad, Grey Zone, Two Majors, Kots, Kotenok.
+**Russian state / war correspondents:** RIA Novosti, Russian MoD, Readovka, WarGonzo, RV Voenkor, Poddubny, Colonel Cassad, Two Majors, Kots, Kotenok.
 
 **Independent Russian journalists / outlets:** Meduza, Astra, Mediazona, Agentstvo, Holod, Maxim Katz.
 

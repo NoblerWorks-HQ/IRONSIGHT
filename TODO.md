@@ -20,7 +20,8 @@ Ideas and public sources only: koala73/worldmonitor is AGPL-3.0 and this repo is
 - [x] 2026-12-11 Patrick: Google stays the default, LibreTranslate is opt-in.
 - [ ] LibreTranslate is tested against a stub only; try it once against a real server.
 - [x] 2026-12-11 Telegram reads `t.me/s/<channel>`: current posts, one request per channel.
-- [ ] low - 9 channels have not posted for over 7 days (Iran Intl 2023, Hamas-Israel War 2024, Drop Site 2024, Motolko, Grey Zone, Times of Israel, Fars, Kian Meli, Rocket Alert): find their current handles or drop them. Tasnim and Al Jazeera need a working channel.
+- [x] 2026-12-13 Channel refresh: Iran Intl -> iranintltv, Fars -> farsna, Al Jazeera -> ajanews (Arabic); 6 dead channels removed. Rocket Alert kept (posts only during sirens).
+- [ ] low - Tasnim: no official channel has a public preview (the active English `tasnimnews_en` has 245 subscribers, unofficial). Recheck now and then.
 
 ## Security audit 2026-12-06
 

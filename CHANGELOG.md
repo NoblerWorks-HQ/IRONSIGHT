@@ -2,6 +2,10 @@
 
 Notable user-visible changes. Newest first.
 
+## 2026-12-13
+
+- **Telegram channel list refreshed.** Iran International and Fars now use their main channels (the English ones stopped in 2023 and February 2026), and Al Jazeera's Arabic channel is added. Six channels that stopped posting are removed: Times of Israel and Drop Site (their RSS news stays), Hamas-Israel War, Kian Meli, Grey Zone and Motolko.
+
 ## 2026-12-11
 
 - **Telegram shows current posts.** About half the channels were stuck on old posts, some from 2017, because the search for the newest one failed wherever post numbers had gaps. Each channel now takes one request to its preview page. Posts over 7 days old are left out, and the panel shows how many channels are active or unreachable.

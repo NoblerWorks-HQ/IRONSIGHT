@@ -316,11 +316,9 @@ export const russiaUkraine: ConflictConfig = {
       { name: 'boris_rozhin', label: 'Colonel Cassad (RU)', color: '#dd4444' },
       { name: 'wargonzo', label: 'WarGonzo (RU)', color: '#aa4444' },
       { name: 'rvvoenkor', label: 'RV Voenkor (RU)', color: '#cc5544' },
-      { name: 'grey_zone', label: 'Grey Zone (RU)', color: '#888888' },
       { name: 'meduzalive', label: 'Meduza (RU)', color: '#333388' },
       { name: 'tsaplienko', label: 'Tsaplienko', color: '#2266bb' },
       { name: 'insiderUKR', label: 'Insider UA', color: '#44aacc' },
-      { name: 'motolkohelp', label: 'Motolko (Belarus)', color: '#c4a535' },
       // --- Verified active (posted within 3 days, checked 2026-07-08) ---
       // Ukrainian official / journalists / outlets
       { name: 'kpszsu', label: 'UA Air Force', color: '#4fb0d8' },
