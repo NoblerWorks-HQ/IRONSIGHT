@@ -2,6 +2,10 @@
 
 Notable user-visible changes. Newest first.
 
+## 2026-12-19
+
+- [internal] Security: Next.js 16.5.3 (Dec 15 security release), cross-spawn and minimatch patched; npm audit clean.
+
 ## 2026-12-13
 
 - **Telegram channel list refreshed.** Iran International and Fars now use their main channels (the English ones stopped in 2023 and February 2026), and Al Jazeera's Arabic channel is added. Six channels that stopped posting are removed: Times of Israel and Drop Site (their RSS news stays), Hamas-Israel War, Kian Meli, Grey Zone and Motolko.
