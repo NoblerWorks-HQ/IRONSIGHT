@@ -31,8 +31,10 @@ export interface ChannelPost {
 }
 
 // The posts on a channel's preview page (t.me/s/<channel>), newest first.
-// Posts without text are left out. Returns null when the page is not a preview:
-// the channel is gone, private, or has previews turned off.
+// A post's existence is determined by its message block id and timestamp, so
+// media-only posts without a caption remain in the feed with empty text.
+// Returns null when the page is not a preview: the channel is gone, private,
+// or has previews turned off.
 export function parseChannelPage(html: string): ChannelPost[] | null {
   const blocks = html.split('class="tgme_widget_message_wrap').slice(1);
   if (blocks.length === 0) return null;
@@ -40,8 +42,8 @@ export function parseChannelPage(html: string): ChannelPost[] | null {
   for (const block of blocks) {
     const id = Number(/data-post="[^"/]+\/(\d+)"/.exec(block)?.[1]);
     const date = [...block.matchAll(/<time[^>]*datetime="([^"]+)"/g)].at(-1)?.[1];
-    const text = extractTelegramText(block);
-    if (id && date && text) posts.push({ id, text, date });
+    const text = extractTelegramText(block) ?? '';
+    if (id && date) posts.push({ id, text, date });
   }
   return posts.sort((a, b) => b.id - a.id);
 }
