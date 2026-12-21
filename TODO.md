@@ -14,6 +14,11 @@ Ideas and public sources only: koala73/worldmonitor is AGPL-3.0 and this repo is
 - [ ] low - The non-US vessels (8 Iran / Israel, 11 Russia / Ukraine) still have no report date; add `reportedAt` + `sourceUrl` when a source is found.
 - [ ] low - GPS jamming layer (gpsjam.org) and Ukraine front line (DeepState): ask about reuse terms before building.
 
+## Satellite imagery layer (2026-12-21)
+
+- [x] 2026-12-21 🛰 SAT map layer: NASA GIBS daily true colour (VIIRS NOAA-21), off by default, saved choice, date control, black/404 days flagged (`src/lib/gibs.ts`).
+- [ ] 2027-03-21 recheck NOAA-21 is still the freshest GIBS true-colour layer (capabilities `<Default>` date for VIIRS_NOAA21 / NOAA20 / MODIS_Aqua); swap `GIBS_LAYER` if it went stale.
+
 ## Translation (2026-12-10, issue #5)
 
 - [x] 2026-12-10 Shared translator with cache, back-off and a visible "not translated" state; LibreTranslate or off by env var.

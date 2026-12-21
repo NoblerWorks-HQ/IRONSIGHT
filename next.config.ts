@@ -3,8 +3,10 @@ import type { NextConfig } from "next";
 const dev = process.env.NODE_ENV !== "production";
 
 // The browser only talks to this origin: every upstream feed is proxied by an
-// API route, the map is bundled Natural Earth land (no tile server), and the one
-// third-party asset is the Google Fonts stylesheet. Inline scripts stay allowed
+// API route, the map is bundled Natural Earth land (no tile server), and the
+// third-party assets are the Google Fonts stylesheet and, only while the map's
+// SAT layer is on, NASA GIBS imagery tiles (gibs.earthdata.nasa.gov, covered by
+// img-src https:; CORS-enabled, read back into a canvas to spot empty days). Inline scripts stay allowed
 // because Next's App Router hydration and the theme-init script in layout.tsx
 // are inline (a nonce would need middleware and dynamic rendering). Dev adds
 // eval and the HMR websocket.

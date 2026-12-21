@@ -48,7 +48,7 @@ Built with Next.js, TypeScript, Tailwind CSS, and Leaflet. **No API keys require
 - **Themes** - Seven accent presets (Mono default, Cyan, Amber, NVG, Red, Violet, Ice) and a light / dark mode on neutral black / white surfaces, from the header beside the theater toggle; alert red, ok green and warning amber keep their meaning in every theme
 - **Live Intel Feed** — Per-theater RSS news aggregation with relevance filtering and sports/entertainment noise removal
 - **Telegram OSINT** — Public Telegram channels scraped in real time with auto-translation (Hebrew/Arabic/Farsi and Ukrainian/Russian Cyrillic)
-- **Theater Map** — Interactive Leaflet map with military aircraft, naval vessels, strike markers from news and Telegram, missile trajectory arcs, range rings and a distance-measurement tool, over land and borders drawn from bundled Natural Earth data (no tile server)
+- **Theater Map** — Interactive Leaflet map with military aircraft, naval vessels, strike markers from news and Telegram, missile trajectory arcs, range rings and a distance-measurement tool, over land and borders drawn from bundled Natural Earth data (no tile server), with optional NASA daily satellite imagery
 - **Live Drone / Missile Tracker** *(Russia/Ukraine)* — Real-time Shahed drone, cruise/ballistic missile, and glide-bomb (KAB) tracks with heading, movement trails, and confidence, rendered on the map and listed in the alert panel
 - **Air-Raid Alert Status** — Israeli Home Front Command (Pikud HaOref) sirens for the Middle East, and Ukrainian oblast air-raid alerts for Eastern Europe, with audio notifications and on-map sirens/arcs
 - **Conflict Monitor** - Categorized events (strike, defense, military, diplomatic, nuclear, drone, report) with per-theater location tagging
@@ -64,6 +64,7 @@ Built with Next.js, TypeScript, Tailwind CSS, and Leaflet. **No API keys require
 - **Prediction Markets** — Live Polymarket odds relevant to the selected conflict
 - **Energy Markets** — WTI, Brent, natural gas, heating oil, gasoline via Yahoo Finance
 - **Satellite Thermal Detect** — NASA FIRMS fire/explosion detection, region-filtered per theater
+- **Satellite imagery (NASA, daily)** — 🛰 SAT on the map: NASA GIBS true-colour imagery (VIIRS, NOAA-21) under every overlay, defaulting to yesterday (UTC) with a date picker to look at any day back to 2024-02-29; says so when a day has no imagery. Off by default; your choice is remembered
 - **Theater Clocks & Metrics Bar** - Zulu time plus per-theater city clocks; header WTI / Brent / natural-gas prices
 
 Full feature list and the API route table: [docs/FEATURES.md](docs/FEATURES.md).
@@ -101,6 +102,7 @@ Full feature list and the API route table: [docs/FEATURES.md](docs/FEATURES.md).
 | Layer | Provider | License |
 |-------|----------|---------|
 | Land, coastlines and country borders | [Natural Earth](https://www.naturalearthdata.com/) 1:50m countries, bundled via [world-atlas](https://github.com/topojson/world-atlas) + [topojson-client](https://github.com/topojson/topojson-client) (no tile server, no key) | Public domain (data), ISC (packages) |
+| Satellite imagery (optional, off by default) | [NASA GIBS](https://nasa-gibs.github.io/gibs-api-docs/) daily true colour, VIIRS NOAA-21 (`VIIRS_NOAA21_CorrectedReflectance_TrueColor`, no key); tiles load straight from `gibs.earthdata.nasa.gov` only while the layer is on | NASA open data, no restrictions; credited "Imagery: NASA EOSDIS GIBS" |
 | Map engine | [Leaflet](https://leafletjs.com/) | BSD-2-Clause |
 
 ### News RSS Feeds
@@ -229,6 +231,7 @@ IRONSIGHT is a **viewer**, not a data owner. Every feed, dataset, headline, aler
 - **Drone / missile tracking:** [Neptun](https://neptun.in.ua/) (neptun.in.ua)
 - **Aircraft:** [adsb.lol](https://www.adsb.lol) community ADS-B network
 - **Satellite thermal:** [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/)
+- **Satellite imagery:** [NASA EOSDIS GIBS](https://nasa-gibs.github.io/gibs-api-docs/) (Global Imagery Browse Services), VIIRS on NOAA-21
 - **Shipping:** [IMF PortWatch](https://portwatch.imf.org/); **US Navy positions:** [USNI News Fleet Tracker](https://news.usni.org/category/fleet-tracker)
 - **Internet outages:** [IODA](https://ioda.inetintel.cc.gatech.edu/), Georgia Institute of Technology
 - **Markets / energy:** Yahoo Finance; **crypto:** [CoinGecko](https://www.coingecko.com/); **prediction markets:** [Polymarket](https://polymarket.com/)

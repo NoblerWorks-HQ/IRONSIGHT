@@ -7,6 +7,7 @@ import type { ColorMatchRule } from '@/lib/conflicts';
 import { esc } from '@/lib/escapeHtml';
 import { shipReportAge } from '@/lib/ships';
 import { addStrikeMarker, geocodeStrike } from './strike-position';
+import { GIBS_ATTRIBUTION, GIBS_LAYER_LABEL, GIBS_MAX_NATIVE_ZOOM, GIBS_MIN_DATE, clampGibsDate, gibsTileUrl, isBlankTile, latestGibsDate, readSatellitePref, shiftGibsDate, writeSatellitePref } from '@/lib/gibs';
 import type { FlightData, NavalData, AlertData, StrikeEvent as StrikeData, TelegramData, DroneData } from '@/lib/types/api';
 import type { ConflictEvent } from '@/types';
 import type { GeometryCollection, Topology } from 'topojson-specification';
@@ -165,6 +166,18 @@ export default function ConflictMap({ className }: MapProps) {
   const [showCities, setShowCities] = useState(true);
   const [showStrikes, setShowStrikes] = useState(true);
 
+  // NASA GIBS daily satellite imagery: off unless the user turned it on. The choice
+  // is saved, so it survives the theater switch (which remounts this map) and reloads.
+  // This component is client-only (dynamic, ssr: false), so storage is readable here.
+  const [showSatellite, setShowSatellite] = useState(() => readSatellitePref(typeof window === 'undefined' ? undefined : window.localStorage));
+  const [satDate, setSatDate] = useState(() => latestGibsDate());
+  const [satMissing, setSatMissing] = useState(false);
+  const toggleSatellite = () => {
+    const next = !showSatellite;
+    setShowSatellite(next);
+    writeSatellitePref(window.localStorage, next);
+  };
+
   useEffect(() => {
     import('leaflet').then(leaflet => { L = leaflet; setMounted(true); });
   }, []);
@@ -241,16 +254,23 @@ export default function ConflictMap({ className }: MapProps) {
       pane.style.zIndex = '200'; // below overlayPane (400), where every marker and line lives
       pane.style.pointerEvents = 'none';
     }
+    // Coastlines and borders sit above the satellite imagery (250), land fill below it.
+    if (!map.getPane('landlines')) {
+      const pane = map.createPane('landlines');
+      pane.style.zIndex = '260';
+      pane.style.pointerEvents = 'none';
+    }
     Promise.all([import('world-atlas/countries-50m.json'), import('topojson-client')])
       .then(([atlasModule, topo]) => {
         if (cancelled || !L || !mapRef.current) return;
         const atlas = (atlasModule.default ?? atlasModule) as unknown as Topology<{ countries: GeometryCollection }>;
         const countries = atlas.objects.countries;
         const opts = { pane: 'land', interactive: false } as const;
+        const lines = { pane: 'landlines', interactive: false } as const;
         layers = [
           L.geoJSON(topo.feature(atlas, countries), { ...opts, style: { className: 'map-land', stroke: false } }),
-          L.geoJSON(topo.mesh(atlas, countries, (a, b) => a === b), { ...opts, style: { className: 'map-coast', fill: false } }),
-          L.geoJSON(topo.mesh(atlas, countries, (a, b) => a !== b), { ...opts, style: { className: 'map-border', fill: false } }),
+          L.geoJSON(topo.mesh(atlas, countries, (a, b) => a === b), { ...lines, style: { className: 'map-coast', fill: false } }),
+          L.geoJSON(topo.mesh(atlas, countries, (a, b) => a !== b), { ...lines, style: { className: 'map-border', fill: false } }),
         ];
         layers.forEach(l => l.addTo(mapRef.current!));
       })
@@ -850,6 +870,54 @@ export default function ConflictMap({ className }: MapProps) {
     console.log(`[MAP] Plotted ${plotted.size} strike markers`);
   }, [mounted, conflicts, strikes, telegram]);
 
+  // === SATELLITE IMAGERY (NASA GIBS, daily) ===
+  // The one map layer the browser fetches from a third party: tiles come straight
+  // from gibs.earthdata.nasa.gov (free, no key, CORS open), only while it is on.
+  // A date with no imagery yet (or a gap in the record) says so instead of
+  // leaving a blank map that reads as "nothing there": GIBS answers 404 for a day
+  // past its record and a black tile for a day not processed yet, so each tile is
+  // sampled at 8x8 (CORS is open, so the canvas is readable).
+  useEffect(() => {
+    if (!L || !mapRef.current || !showSatellite) return;
+    const map = mapRef.current;
+    if (!map.getPane('satellite')) {
+      const pane = map.createPane('satellite');
+      pane.style.zIndex = '250'; // above land fill (200), below coast / borders (260) and every overlay (400)
+      pane.style.pointerEvents = 'none';
+    }
+    let withImagery = 0;
+    let seen = 0;
+    const sampler = document.createElement('canvas');
+    sampler.width = 8;
+    sampler.height = 8;
+    const ctx = sampler.getContext('2d', { willReadFrequently: true });
+    const layer = L.tileLayer(gibsTileUrl(satDate), {
+      pane: 'satellite',
+      maxNativeZoom: GIBS_MAX_NATIVE_ZOOM,
+      maxZoom: map.getMaxZoom(),
+      attribution: GIBS_ATTRIBUTION,
+      className: 'map-satellite',
+      crossOrigin: 'anonymous',
+    });
+    layer.on('tileload', (e: L.TileEvent) => {
+      seen += 1;
+      try {
+        if (!ctx) { withImagery += 1; return; }
+        ctx.drawImage(e.tile, 0, 0, 8, 8);
+        if (!isBlankTile(ctx.getImageData(0, 0, 8, 8).data)) withImagery += 1;
+      } catch {
+        withImagery += 1; // unreadable: assume it has imagery rather than cry wolf
+      }
+    });
+    layer.on('tileerror', () => { seen += 1; });
+    layer.on('load', () => setSatMissing(seen > 0 && withImagery === 0));
+    layer.addTo(map);
+    return () => {
+      setSatMissing(false);
+      try { map.removeLayer(layer); } catch {}
+    };
+  }, [mounted, showSatellite, satDate]);
+
   // === MISSILE RANGE RINGS ===
   useEffect(() => {
     if (!L || !rangeLayerRef.current || !mapRef.current) return;
@@ -901,6 +969,11 @@ export default function ConflictMap({ className }: MapProps) {
             style={{ color: showRangeRings ? 'var(--red)' : 'var(--text-secondary)', borderColor: showRangeRings ? 'var(--red)' : 'var(--border-color)', background: showRangeRings ? 'rgba(255,51,102,0.1)' : 'transparent' }}>
             ◎ RANGE
           </button>
+          <button onClick={toggleSatellite} aria-pressed={showSatellite} title="Satellite (NASA, daily): true-colour imagery from NASA GIBS"
+            className="text-[8px] px-1.5 py-0.5 rounded-sm border transition-colors"
+            style={{ color: showSatellite ? 'var(--purple)' : 'var(--text-secondary)', borderColor: showSatellite ? 'var(--purple)' : 'var(--border-color)', background: showSatellite ? 'rgba(170,102,255,0.1)' : 'transparent' }}>
+            🛰 SAT
+          </button>
           <button onClick={() => setShowCities(!showCities)} className="text-[8px] px-1.5 py-0.5 rounded-sm border transition-colors"
             style={{ color: showCities ? 'var(--neutral-on)' : 'var(--text-secondary)', borderColor: showCities ? 'var(--neutral-on-border)' : 'var(--border-color)', background: showCities ? 'rgba(150,150,150,0.1)' : 'transparent' }}>
             CITIES
@@ -917,6 +990,18 @@ export default function ConflictMap({ className }: MapProps) {
         {showStrikes && (
           <div className="absolute bottom-2 left-2 z-1000 text-[9px] px-2 py-1 rounded-sm" style={{ background: 'rgba(var(--bg-primary-rgb), 0.9)', color: 'var(--orange-soft)' }}>
             💥 Strike pins show approximate places, not exact incident sites.
+          </div>
+        )}
+        {showSatellite && (
+          <div className="absolute top-2 right-2 z-1000 flex items-center gap-1 text-[9px] px-2 py-1 rounded-sm" style={{ background: 'rgba(var(--bg-primary-rgb), 0.9)', border: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}>
+            <span title={`${GIBS_LAYER_LABEL}, NASA GIBS. One image per day; gaps between satellite passes and cloud are normal.`}>🛰 NASA {GIBS_LAYER_LABEL}</span>
+            <button onClick={() => setSatDate(d => shiftGibsDate(d, -7))} className="px-1 border rounded-sm" style={{ borderColor: 'var(--border-color)' }} aria-label="Seven days earlier">-7d</button>
+            <button onClick={() => setSatDate(d => shiftGibsDate(d, -1))} className="px-1 border rounded-sm" style={{ borderColor: 'var(--border-color)' }} aria-label="One day earlier">◀</button>
+            <input type="date" aria-label="Imagery date (UTC)" value={satDate} min={GIBS_MIN_DATE} max={latestGibsDate()}
+              onChange={e => { if (e.target.value) setSatDate(clampGibsDate(e.target.value)); }}
+              className="bg-transparent text-[9px] px-0.5" style={{ color: 'var(--text-primary)', colorScheme: 'inherit' }} />
+            <button onClick={() => setSatDate(d => shiftGibsDate(d, 1))} disabled={satDate >= latestGibsDate()} className="px-1 border rounded-sm disabled:opacity-40" style={{ borderColor: 'var(--border-color)' }} aria-label="One day later">▶</button>
+            {satMissing && <span style={{ color: 'var(--amber)' }}>no imagery for this date</span>}
           </div>
         )}
         {measureMode && (
