@@ -29,11 +29,13 @@ export interface CountryEvent {
   severity: 'critical' | 'high' | 'medium' | 'low';
   hoursAgo: number;
 }
+// NO DATA = the news search for that country failed; it must not read as CLEAR.
+export type RegionalLevel = 'CRITICAL' | 'ALERT' | 'MONITORING' | 'NO DATA' | 'CLEAR';
 export interface CountryAlert {
   name: string;
   flag: string;
   events: CountryEvent[];
-  level: string;
+  level: RegionalLevel;
 }
 export interface RegionalData {
   alerts: CountryAlert[];
