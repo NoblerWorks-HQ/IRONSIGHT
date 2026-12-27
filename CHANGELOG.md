@@ -12,7 +12,7 @@ Notable user-visible changes. Newest first.
 - **Build-up score for Cuba**, beside the threat level: US ships reported near, embassy pull-outs, new US airspace limits, and tankers and surveillance aircraft against their usual number, which your browser learns over about a week.
 - **Cuba power status.** The forecast power shortfall for the evening peak is shown with internet status.
 - **US airspace limits near Cuba**, from the FAA, are listed in the alert panel.
-- **A ceasefire tag is ready** for a theater where the fighting stops. None uses it yet.
+- **Iran / Israel is marked CEASEFIRE**, not war, after the US-Iran ceasefire. Strikes in the wider region continue, so its alerts, strike tracker and threat level work as before.
 - **Regional threat monitor no longer shows CLEAR when its news feed is down.** A country whose search failed says NO DATA, and the panel says when the news is unavailable. This affected every theater.
 
 ## 2026-12-21

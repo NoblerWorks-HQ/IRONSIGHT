@@ -22,6 +22,7 @@ Ideas and public sources only: koala73/worldmonitor is AGPL-3.0 and this repo is
 - [x] 2026-12-27 Ships: weekly USNI report read automatically for all theaters. Its Dec 21 issue has no Caribbean section, so Cuba stays at 3 ships from news reports until one appears.
 - [x] 2026-12-27 Build-up score, what-changed line, power status, FAA limits, embassy headlines.
 - [ ] 2027-01-10 - Check the build-up score against what happened. Its points and limits (`src/lib/buildup.ts`) are judgment calls.
+- [x] 2026-12-27 Patrick: Iran / Israel set to `ceasefire`. Set it back to `'war'` if US-Iran strikes resume.
 - [ ] Weekly theater review (is a war over? is a feed dead?): a loop in the nobler-os loop system, not a cloud routine. It reports; a person changes `status`.
 - [ ] If an attack is confirmed, set Cuba's `status` to `'war'` and review `PRE_CONFLICT_NOISE` and `ATTACK_WORDS` in `src/lib/headlines.ts`: it is tuned for before one.
 - [x] 2026-12-27 `site/cuba/` page, sitemap, llms.txt.

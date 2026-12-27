@@ -31,9 +31,9 @@ If you want something like IRONSIGHT built for your domain, [get in touch](https
 
 Real-time OSINT command center for monitoring active conflicts. A single dashboard that aggregates open-source intelligence from news, Telegram, military tracking, financial markets, satellite thermal data, and live air-threat feeds.
 
-**Two wars and a watch theater, one dashboard.** A toggle in the header flips the entire dashboard between:
+**A war, a ceasefire and a watch theater, one dashboard.** A toggle in the header flips the entire dashboard between:
 
-- **Iran / Israel** — the Middle East theater (default)
+- **Iran / Israel** *(ceasefire)* — the Middle East theater (default). Marked CEASEFIRE after the US-Iran ceasefire; strikes in the wider region continue
 - **Russia / Ukraine** — the Eastern Europe theater
 - **Cuba** *(watch)* — the Caribbean theater: the US military build-up around the island. Marked WATCH because it is a build-up, not an active war
 

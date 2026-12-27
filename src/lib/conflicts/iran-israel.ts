@@ -16,7 +16,8 @@ const USNI_2026_12_21 = {
 export const iranIsrael: ConflictConfig = {
   key: 'iran-israel',
   label: 'IRAN / ISRAEL',
-  status: 'war',
+  // US-Iran ceasefire, set 2026-12-27; strikes in the wider region continue.
+  status: 'ceasefire',
   theater: 'OSINT COMMAND CENTER // UNCLASSIFIED',
 
   client: {
