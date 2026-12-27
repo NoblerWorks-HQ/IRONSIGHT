@@ -2,13 +2,13 @@
 //
 // A ConflictConfig holds EVERY value the dashboard currently hardcodes for the
 // Iran/Israel theater, so the same UI + API routes can be repointed at a
-// different conflict (Russia/Ukraine) by swapping the config object.
+// different conflict by swapping the config object.
 //
 // This module is plain TS (no React, no browser APIs) so it can be imported by
 // BOTH client components (via the conflict context) and server API routes
 // (via the ?conflict= query param). Keep it free of client-only imports.
 
-export type ConflictKey = 'iran-israel' | 'russia-ukraine';
+export type ConflictKey = 'iran-israel' | 'russia-ukraine' | 'cuba';
 
 export interface MapCity {
   name: string;
@@ -46,6 +46,8 @@ export interface TelegramChannel {
   name: string;
   label: string;
   color: string;
+  // Set for a foreign language in Latin script, which cannot be detected from the text.
+  lang?: 'es';
 }
 
 export interface NewsFeedSource {
@@ -55,6 +57,8 @@ export interface NewsFeedSource {
   // If true, items from this source bypass the relevance keyword filter
   // (used for outlets that are inherently on-topic for this conflict).
   unfiltered?: boolean;
+  // Same meaning as TelegramChannel.lang.
+  lang?: 'es';
 }
 
 export interface CountryQuery {
@@ -138,6 +142,16 @@ export interface ClientConfig {
   alertSystemName: string;   // e.g. "Pikud HaOref"
   alertStatusTitle: string;  // e.g. "ISRAEL ALERT STATUS"
 
+  // false = no public siren feed exists for this theater. The UI must say so
+  // and never show "all clear".
+  hasAlertFeed: boolean;
+
+  // Phrases to ignore when classifying headlines by keyword (lib/headlines.ts)
+  headlineNoise?: RegExp;
+  // Words that mark a headline as a strike, and that a report must contain to be
+  // pinned on the map (default: a loose list)
+  attackWords?: RegExp;
+
   // Real-time drone/threat tracker layer on the map (only some theaters have a source)
   hasDroneTracker: boolean;
 }
@@ -185,7 +199,7 @@ export interface ServerConfig {
   connectivityCountries: { code: string; name: string; flag: string }[];
 
   // alerts route: which provider drives the air-raid feed
-  alertProvider: 'tzevaadom' | 'ubilling';
+  alertProvider: 'tzevaadom' | 'ubilling' | 'none';
 
   // drones route: real-time drone/missile track provider (undefined = none)
   droneProvider?: 'neptun';
@@ -195,6 +209,9 @@ export interface ConflictConfig {
   key: ConflictKey;
   // Short label for the toggle, e.g. "IRAN / ISRAEL"
   label: string;
+  // 'war' = active fighting. 'watch' = tension or build-up with no confirmed
+  // attack: the UI marks it, so it is not read as a war (or a low score as calm).
+  status: 'war' | 'watch';
   // Longer theater description shown in the header subtitle
   theater: string;
   client: ClientConfig;

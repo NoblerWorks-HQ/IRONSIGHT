@@ -2,7 +2,7 @@
   "name": "ironsight",
   "version": "0.2.0",
   "private": true,
-  "description": "IRONSIGHT — real-time OSINT command center aggregating free, public open-source feeds across two conflict theaters (Iran/Israel and Russia/Ukraine). All data belongs to its respective providers; this project claims no ownership.",
+  "description": "IRONSIGHT — real-time OSINT command center aggregating free, public open-source feeds across three conflict theaters (Iran/Israel, Russia/Ukraine and Cuba). All data belongs to its respective providers; this project claims no ownership.",
   "keywords": [
     "osint",
     "dashboard",

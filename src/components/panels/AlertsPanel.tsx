@@ -17,6 +17,7 @@ const TYPE_ICONS: Record<string, string> = {
 
 export default function AlertsPanel() {
   const { config } = useConflict();
+  const noFeed = !config.client.hasAlertFeed;
   const alertSystemName = config.client.alertSystemName;
   const { data, loading, error } = useConflictFeed<AlertData>('/api/alerts', 15000);
   const { data: droneData } = useConflictFeed<DroneData>('/api/drones', 20000);
@@ -72,7 +73,7 @@ export default function AlertsPanel() {
   const hasThreat = isActive || drones.length > 0;
   // "All clear" is only true if the provider actually answered.
   const feedDown = !isActive && (!!error || data?.sourceOk === false);
-  const calmColor = feedDown ? 'var(--amber)' : loading ? 'var(--text-secondary)' : 'var(--green)';
+  const calmColor = noFeed ? 'var(--text-secondary)' : feedDown ? 'var(--amber)' : loading ? 'var(--text-secondary)' : 'var(--green)';
 
   return (
     <div
@@ -89,8 +90,8 @@ export default function AlertsPanel() {
         />
         {config.client.alertStatusTitle}
         <div className="ml-auto flex items-center gap-2">
-          {/* Sound toggle */}
-          <button
+          {/* Sound toggle: nothing can sound without a feed */}
+          {!noFeed && <button
             onClick={() => {
               setSoundEnabled(!soundEnabled);
               if (!soundEnabled && hasInteracted) {
@@ -106,13 +107,13 @@ export default function AlertsPanel() {
             title={soundEnabled ? 'Sound alerts ON' : 'Sound alerts OFF'}
           >
             {soundEnabled ? '🔔' : '🔕'}
-          </button>
+          </button>}
           <span className="text-[9px] font-normal normal-case tracking-normal"
             style={{ color: hasThreat ? 'var(--red)' : calmColor }}
           >
             {hasThreat
               ? `${data?.activeCount || 0} ALERT${drones.length ? ` · ${drones.length} TRK` : ''}`
-              : feedDown ? 'NO DATA' : loading ? 'CHECKING' : 'ALL CLEAR'}
+              : noFeed ? 'NO FEED' : feedDown ? 'NO DATA' : loading ? 'CHECKING' : 'ALL CLEAR'}
           </span>
         </div>
       </div>
@@ -139,7 +140,15 @@ export default function AlertsPanel() {
             ))}
           </div>
         )}
-        {loading ? (
+        {noFeed ? (
+          <div className="flex flex-col items-center justify-center h-full p-4 text-center">
+            <div className="text-sm font-bold text-(--text-secondary) mb-1">NO SIREN FEED</div>
+            <div className="text-[9px] text-(--text-secondary)">
+              There is no public air-raid alert feed for this theater, so none is shown here.
+              This is not an all clear: watch the news, Telegram and strike panels.
+            </div>
+          </div>
+        ) : loading ? (
           <div className="p-3">
             <div className="loading-shimmer h-20 rounded-sm" />
           </div>

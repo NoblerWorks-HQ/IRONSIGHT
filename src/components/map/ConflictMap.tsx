@@ -5,6 +5,7 @@ import { useConflictFeed } from '@/lib/hooks';
 import { useConflict } from '@/lib/conflicts/context';
 import type { ColorMatchRule } from '@/lib/conflicts';
 import { esc } from '@/lib/escapeHtml';
+import { stripPhrases } from '@/lib/headlines';
 import { shipReportAge } from '@/lib/ships';
 import { addStrikeMarker, geocodeStrike } from './strike-position';
 import { GIBS_ATTRIBUTION, GIBS_LAYER_LABEL, GIBS_MAX_NATIVE_ZOOM, GIBS_MIN_DATE, clampGibsDate, gibsTileUrl, isBlankTile, latestGibsDate, readSatellitePref, shiftGibsDate, writeSatellitePref } from '@/lib/gibs';
@@ -830,7 +831,7 @@ export default function ConflictMap({ className }: MapProps) {
       const key = event.title.toLowerCase().substring(0, 40);
       if (plotted.has(key)) return;
 
-      const geo = geocodeStrike(event.title, '', cfg.strikeTargets, cfg.strikeLocations);
+      const geo = geocodeStrike(stripPhrases(event.title, cfg.headlineNoise), '', cfg.strikeTargets, cfg.strikeLocations, cfg.attackWords);
       if (!geo) return;
 
       // If this is from Telegram, skip if a news source already has a marker at this location

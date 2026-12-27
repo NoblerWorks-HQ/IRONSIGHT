@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { fetchWithTimeout, parseXML, getTextContent } from '@/lib/fetcher';
 import { getConflictFromRequest } from '@/lib/conflicts';
+import { stripPhrases } from '@/lib/headlines';
 import type { CountryEvent } from '@/lib/types/api';
 
 export const dynamic = 'force-dynamic';
@@ -52,7 +53,7 @@ function getAlertLevel(events: { severity: string; hoursAgo: number }[]): 'CLEAR
 }
 
 export async function GET(req: Request) {
-  const { server } = getConflictFromRequest(req);
+  const { client, server } = getConflictFromRequest(req);
   const countryQueries = server.countryQueries.map(c => ({ name: c.country, flag: c.flag, query: c.query }));
 
   // Fetch 3 countries at a time to avoid rate limiting Google
@@ -96,7 +97,7 @@ export async function GET(req: Request) {
               source,
               time: pubDate,
               url: link,
-              severity: scoreSeverity(title),
+              severity: scoreSeverity(stripPhrases(title, client.headlineNoise)),
               hoursAgo: Math.round(hoursAgo * 10) / 10,
             });
           }

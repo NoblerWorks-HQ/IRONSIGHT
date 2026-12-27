@@ -8,7 +8,7 @@ import { THEME_INIT_SCRIPT } from "@/lib/theme";
 export const metadata: Metadata = {
   title: "IRONSIGHT // OSINT Command Center",
   description:
-    "Real-time OSINT dashboard aggregating free, public open-source intelligence across two conflict theaters (Iran/Israel and Russia/Ukraine): news, Telegram, air-raid alerts, live drone/missile tracking, military aircraft, naval, markets, and satellite thermal detection. All data belongs to its respective providers.",
+    "Real-time OSINT dashboard aggregating free, public open-source intelligence across three conflict theaters (Iran/Israel, Russia/Ukraine and Cuba): news, Telegram, air-raid alerts, live drone/missile tracking, military aircraft, naval, markets, and satellite thermal detection. All data belongs to its respective providers.",
   applicationName: "IRONSIGHT",
   keywords: [
     "OSINT",
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     "Israel",
     "Russia",
     "Ukraine",
+    "Cuba",
     "conflict monitor",
     "air raid alerts",
     "drone tracker",

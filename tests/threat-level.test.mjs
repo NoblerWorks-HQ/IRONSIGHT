@@ -11,7 +11,7 @@ const net = pct => ({ countries: [{ name: 'Iran', probing: pct, routing: 100 }] 
 const lane = changePercent => ({ chokepoints: [{ name: 'Hormuz', changePercent }] });
 const calm = {
   alerts: { sourceOk: true, alerts: [] }, strikes: strikes(3, 48), drones: { count: 0, ballisticThreat: false },
-  chokepoints: lane(2), connectivity: net(100), hasDroneTracker: true,
+  chokepoints: lane(2), connectivity: net(100), hasAlertFeed: true, hasDroneTracker: true,
 };
 const signal = (a, label) => a.signals.find(s => s.label === label);
 
@@ -32,7 +32,7 @@ test('a failed feed is left out, not scored as calm', () => {
 });
 
 test('no level is shown without enough live data', () => {
-  const a = assessThreat({ hasDroneTracker: false }, NOW);
+  const a = assessThreat({ hasAlertFeed: true, hasDroneTracker: false }, NOW);
   assert.deepEqual([a.level, a.score], [null, null]);
 });
 
@@ -44,4 +44,10 @@ test('an alert open for over a day does not count as new activity', () => {
 test('level thresholds', () => {
   assert.deepEqual([0, 19, 20, 40, 60, 80, 100].map(levelFor),
     ['LOW', 'LOW', 'GUARDED', 'ELEVATED', 'HIGH', 'CRITICAL', 'CRITICAL']);
+});
+
+test('a theater without a siren feed is scored on its other feeds', () => {
+  const a = assessThreat({ ...calm, alerts: { sourceOk: false, alerts: [] }, hasAlertFeed: false, hasDroneTracker: false }, NOW);
+  assert.equal(signal(a, 'Air-raid alerts'), undefined);
+  assert.deepEqual([a.level, a.partial], ['LOW', false]);
 });

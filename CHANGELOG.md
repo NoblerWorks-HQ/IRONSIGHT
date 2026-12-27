@@ -2,6 +2,12 @@
 
 Notable user-visible changes. Newest first.
 
+## 2026-12-27
+
+- **New theater: Cuba, marked WATCH.** It is a build-up, not an active war, so it carries an amber WATCH tag and its threat breakdown says a low score does not mean calm. A third THEATER button covers the US military build-up around Cuba: news and Telegram (Spanish translated), military aircraft from Florida to Puerto Rico, ships that reports place near the island, traffic through the Yucatan Channel and Windward Passage, Cuba's internet status, satellite heat and prediction markets.
+- **Cuba has no public siren feed**, so its alert panel says NO SIREN FEED instead of "all clear", and sirens are not part of its threat score.
+- **Talk of a strike is not shown as a strike.** In the Cuba theater, wording such as "may strike", "weighs an attack" or "missile crisis" does not create strike entries or map pins.
+
 ## 2026-12-21
 
 - **Satellite imagery on the map.** The new 🛰 SAT toggle lays NASA's daily true-colour imagery (VIIRS, NOAA-21, via NASA GIBS) under the map's markers, for both theaters. It shows yesterday by default; step back a day or a week, or pick any date since 2024-02-29 to see what a place looked like that day. A day NASA has not processed yet says "no imagery for this date" rather than showing an empty map. Off by default, and remembered once turned on. Imagery: NASA EOSDIS GIBS.

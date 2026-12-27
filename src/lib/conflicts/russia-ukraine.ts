@@ -17,6 +17,7 @@ const USNI_2026_12_07 = {
 export const russiaUkraine: ConflictConfig = {
   key: 'russia-ukraine',
   label: 'RUSSIA / UKRAINE',
+  status: 'war',
   theater: 'OSINT COMMAND CENTER // UNCLASSIFIED',
 
   client: {
@@ -186,6 +187,7 @@ export const russiaUkraine: ConflictConfig = {
 
     alertSystemName: 'Ukraine Air Alert',
     alertStatusTitle: 'UKRAINE ALERT STATUS',
+    hasAlertFeed: true,
     hasDroneTracker: true,
   },
 

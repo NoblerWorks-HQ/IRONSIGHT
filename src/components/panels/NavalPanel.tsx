@@ -15,6 +15,7 @@ const TYPE_ICONS: Record<string, string> = {
   'Guided Missile Submarine': '🔻',
   'Amphibious Assault Ship': '⛴',
   'Forward Base Ship': '⛴',
+  'Hospital Ship': '⛴',
   'Fast Attack Craft': '🚤',
 };
 

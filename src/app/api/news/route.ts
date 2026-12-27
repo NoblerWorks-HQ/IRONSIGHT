@@ -96,9 +96,10 @@ export async function GET(req: Request) {
     .flatMap(r => r.value)
     .filter(isRelevant);
 
-  // Translate Hebrew titles to English
-  await Promise.all(allNews.filter(item => isHebrew(item.title)).map(async item => {
-    const { text, ok } = await translate(item.title);
+  // Translate Hebrew titles, and every title of a feed marked as foreign, to English
+  const foreignSources = new Set(feeds.filter(f => f.lang).map(f => f.name));
+  await Promise.all(allNews.filter(item => foreignSources.has(item.source) || isHebrew(item.title)).map(async item => {
+    const { text, ok } = await translate(item.title, { foreign: foreignSources.has(item.source) });
     item.title = text;
     item.untranslated = !ok;
   }));

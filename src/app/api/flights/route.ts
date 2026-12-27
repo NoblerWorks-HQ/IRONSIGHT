@@ -280,6 +280,9 @@ function getOriginFromHex(hex: string): string {
   if (n >= 0x140000 && n <= 0x1FFFFF) return 'Russia';
   if (n >= 0x508000 && n <= 0x50FFFF) return 'Ukraine';
   if (n >= 0x510000 && n <= 0x5103FF) return 'Belarus';
+  if (n >= 0x0B0000 && n <= 0x0B0FFF) return 'Cuba';
+  if (n >= 0x0D0000 && n <= 0x0D7FFF) return 'Mexico';
+  if (n >= 0x0D8000 && n <= 0x0DFFFF) return 'Venezuela';
   if (n >= 0x400000 && n <= 0x43FFFF) return 'NATO/Europe';
   return '';
 }
