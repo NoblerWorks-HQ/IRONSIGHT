@@ -67,6 +67,10 @@ test('a theater without the option classifies headlines unchanged', () => {
   assert.equal(stripPhrases('US could strike', undefined), 'US could strike');
 });
 
+test('Cuba is a watch theater, not a war', () => {
+  assert.equal(cuba.status, 'watch');
+});
+
 test('there is no siren feed, and the config says so on both sides', () => {
   assert.equal(server.alertProvider, 'none');
   assert.equal(client.hasAlertFeed, false);

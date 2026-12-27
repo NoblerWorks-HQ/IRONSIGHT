@@ -11,6 +11,7 @@ import type { ConflictConfig } from './types';
 export const cuba: ConflictConfig = {
   key: 'cuba',
   label: 'CUBA',
+  status: 'watch',
   theater: 'OSINT COMMAND CENTER // UNCLASSIFIED',
 
   client: {

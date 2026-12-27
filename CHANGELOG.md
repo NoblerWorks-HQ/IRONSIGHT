@@ -4,7 +4,7 @@ Notable user-visible changes. Newest first.
 
 ## 2026-12-27
 
-- **New theater: Cuba.** A third THEATER button covers the US military build-up around Cuba: news and Telegram (Spanish translated), military aircraft from Florida to Puerto Rico, ships that reports place near the island, traffic through the Yucatan Channel and Windward Passage, Cuba's internet status, satellite heat and prediction markets.
+- **New theater: Cuba, marked WATCH.** It is a build-up, not an active war, so it carries an amber WATCH tag and its threat breakdown says a low score does not mean calm. A third THEATER button covers the US military build-up around Cuba: news and Telegram (Spanish translated), military aircraft from Florida to Puerto Rico, ships that reports place near the island, traffic through the Yucatan Channel and Windward Passage, Cuba's internet status, satellite heat and prediction markets.
 - **Cuba has no public siren feed**, so its alert panel says NO SIREN FEED instead of "all clear", and sirens are not part of its threat score.
 - **Talk of a strike is not shown as a strike.** In the Cuba theater, wording such as "may strike", "weighs an attack" or "missile crisis" does not create strike entries or map pins.
 

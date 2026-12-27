@@ -20,7 +20,7 @@ Ideas and public sources only: koala73/worldmonitor is AGPL-3.0 and this repo is
 - [x] 2026-12-27 Telegram channels, Google News queries, PortWatch, IODA and adsb.lol checked live. Canal Caribe dropped (silent since 2024).
 - [ ] high - Check the direct RSS feeds in `src/lib/conflicts/cuba.ts` (Havana Times, 14ymedio, CubaNet, Diario de Cuba, OnCuba, ACN, Guardian, BBC, NYT) on a normal connection; they were blocked where this was built. Spanish translation of Telegram posts was checked live 2026-12-27.
 - [ ] high - Ships: only 3, from news reports. Read the newest USNI Fleet Tracker for the Caribbean section, and refresh weekly while tension lasts.
-- [ ] If an attack is confirmed, review `PRE_CONFLICT_NOISE` and `ATTACK_WORDS` in `src/lib/headlines.ts`: it is tuned for before one.
+- [ ] If an attack is confirmed, set Cuba's `status` to `'war'` and review `PRE_CONFLICT_NOISE` and `ATTACK_WORDS` in `src/lib/headlines.ts`: it is tuned for before one.
 - [ ] low - `site/` theater page for Cuba (`site/cuba/`, sitemap, llms.txt), like the other two.
 
 ## Satellite imagery layer (2026-12-21)

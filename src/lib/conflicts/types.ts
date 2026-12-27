@@ -209,6 +209,9 @@ export interface ConflictConfig {
   key: ConflictKey;
   // Short label for the toggle, e.g. "IRAN / ISRAEL"
   label: string;
+  // 'war' = active fighting. 'watch' = tension or build-up with no confirmed
+  // attack: the UI marks it, so it is not read as a war (or a low score as calm).
+  status: 'war' | 'watch';
   // Longer theater description shown in the header subtitle
   theater: string;
   client: ClientConfig;

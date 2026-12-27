@@ -46,6 +46,7 @@ export default function ThreatLevel() {
         <span className={`text-sm font-bold ${level ? LEVEL_CLASS[level] : 'text-(--text-secondary)'}`}>
           {level ?? 'NO DATA'}
         </span>
+        {config.status === 'watch' && <span className="text-[10px] text-(--amber)">WATCH</span>}
         {level && partial && <span className="text-[10px] text-(--amber)">PARTIAL</span>}
         {score !== null && <span className="hidden 2xl:inline text-[10px] text-(--text-secondary)">{score}/100</span>}
       </button>
@@ -58,6 +59,12 @@ export default function ThreatLevel() {
         <h2 className="mb-2 text-[11px] font-bold tracking-wider">
           THREAT LEVEL: {level ?? 'NO DATA'}{score !== null ? ` (${score}/100)` : ''}
         </h2>
+        {config.status === 'watch' && (
+          <p className="mb-2 text-[10px] leading-tight text-(--amber)">
+            Watch theater: a build-up with no confirmed attack. The score counts attacks and disruption,
+            not military build-up, so a low level here does not mean calm.
+          </p>
+        )}
         <ul className="space-y-1 text-[10px]">
           {signals.map(s => (
             <li key={s.label} className={`flex justify-between gap-3 ${s.available ? '' : 'text-(--text-secondary)'}`}>

@@ -31,11 +31,11 @@ If you want something like IRONSIGHT built for your domain, [get in touch](https
 
 Real-time OSINT command center for monitoring active conflicts. A single dashboard that aggregates open-source intelligence from news, Telegram, military tracking, financial markets, satellite thermal data, and live air-threat feeds.
 
-**Three theaters, one dashboard.** A toggle in the header flips the entire dashboard between:
+**Two wars and a watch theater, one dashboard.** A toggle in the header flips the entire dashboard between:
 
 - **Iran / Israel** — the Middle East theater (default)
 - **Russia / Ukraine** — the Eastern Europe theater
-- **Cuba** — the Caribbean theater: the US military build-up around the island
+- **Cuba** *(watch)* — the Caribbean theater: the US military build-up around the island. Marked WATCH because it is a build-up, not an active war
 
 Every panel, map layer, and data feed re-points to the selected conflict. Your choice is remembered across reloads.
 

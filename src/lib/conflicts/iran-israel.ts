@@ -15,6 +15,7 @@ const USNI_2026_12_07 = {
 export const iranIsrael: ConflictConfig = {
   key: 'iran-israel',
   label: 'IRAN / ISRAEL',
+  status: 'war',
   theater: 'OSINT COMMAND CENTER // UNCLASSIFIED',
 
   client: {
