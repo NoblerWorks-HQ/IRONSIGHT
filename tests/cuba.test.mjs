@@ -99,3 +99,8 @@ test('Spanish is translated only when its source is marked as foreign', async ()
   assert.equal((await off('Apagón', { foreign: true })).ok, false, 'untranslated Spanish is labelled');
   assert.equal((await off('Blackout')).ok, true);
 });
+
+test('weapons in the news are not an attack', () => {
+  for (const title of ['Cuba Rocket Launchers Reported Near Guantánamo, Residents Tell WSJ', 'Russia ships missiles to Cuba'])
+    assert.doesNotMatch(claim(title), client.attackWords, title);
+});

@@ -37,7 +37,7 @@ function focusOnMapTarget(id: string, lat: number, lon: number, type: 'aircraft'
 }
 
 export default function FlightsPanel() {
-  const { data, loading } = useConflictFeed<FlightDataResponse>('/api/flights', 180000);
+  const { data, loading, error } = useConflictFeed<FlightDataResponse>('/api/flights', 180000);
 
   // Group by type
   const byType: Record<string, number> = {};
@@ -51,6 +51,7 @@ export default function FlightsPanel() {
         <span className="status-dot" style={{ background: 'var(--accent)' }} />
         MIL AIRSPACE
         <span className="ml-auto text-[9px] text-(--text-secondary) font-normal normal-case tracking-normal">
+          {data?.sourceOk === false || error ? <span className="text-(--amber)">incomplete · </span> : null}
           {data?.military || 0} mil / {data?.total || 0} total // adsb.lol
         </span>
       </div>
@@ -61,6 +62,8 @@ export default function FlightsPanel() {
               <div key={i} className="loading-shimmer h-8 rounded-sm" />
             ))}
           </div>
+        ) : !data?.flights.length && (error || data?.sourceOk === false) ? (
+          <div className="p-4 text-center text-(--amber) text-xs">adsb.lol unavailable: aircraft unknown, not absent</div>
         ) : data?.flights.length === 0 ? (
           <div className="p-4 text-center text-(--text-secondary) text-xs">
             No military aircraft detected on ADS-B<br />

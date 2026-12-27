@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { fetchWithTimeout } from '@/lib/fetcher';
 import { getConflictFromRequest } from '@/lib/conflicts';
+import type { FlightData } from '@/lib/types/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,13 +19,14 @@ export async function GET(req: Request) {
       fetchWithTimeout('https://api.adsb.lol/v2/mil', {
         timeout: 8000,
         headers: { 'Accept': 'application/json' },
-      }).then(r => r.ok ? r.json() : { ac: [] }),
+      }).then(r => { if (!r.ok) throw new Error(`adsb.lol HTTP ${r.status}`); return r.json(); }),
       fetchWithTimeout(`https://api.adsb.lol/v2/lat/${center.lat}/lon/${center.lon}/dist/${center.dist}`, {
         timeout: 8000,
         headers: { 'Accept': 'application/json' },
-      }).then(r => r.ok ? r.json() : { ac: [] }),
+      }).then(r => { if (!r.ok) throw new Error(`adsb.lol HTTP ${r.status}`); return r.json(); }),
     ]);
 
+    const sourceOk = [milResult, regionResult].every(r => r.status === 'fulfilled' && Array.isArray(r.value.ac));
     const milData = milResult.status === 'fulfilled' ? milResult.value : { ac: [] };
     const regionData = regionResult.status === 'fulfilled' ? regionResult.value : { ac: [] };
 
@@ -102,19 +104,21 @@ export async function GET(req: Request) {
       };
     });
 
-    return NextResponse.json({
+    const body: FlightData = {
       total: totalRegion,
       military: flights.length,
       flights,
+      sourceOk,
       source: 'adsb.lol',
       updated: new Date().toISOString(),
-    }, {
+    };
+    return NextResponse.json(body, {
       headers: { 'Cache-Control': 'public, s-maxage=15, stale-while-revalidate=10' },
     });
   } catch (err) {
     console.error('Flights fetch error:', err);
     return NextResponse.json({
-      total: 0, military: 0, flights: [],
+      total: 0, military: 0, flights: [], sourceOk: false,
       source: 'adsb.lol', updated: new Date().toISOString(),
     }, { status: 200 });
   }

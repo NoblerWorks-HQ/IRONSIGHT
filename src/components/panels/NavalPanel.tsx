@@ -16,13 +16,14 @@ const TYPE_ICONS: Record<string, string> = {
   'Amphibious Assault Ship': '⛴',
   'Forward Base Ship': '⛴',
   'Hospital Ship': '⛴',
+  'Support Ship': '⛴',
   'Fast Attack Craft': '🚤',
 };
 
 export default function NavalPanel() {
   const { config } = useConflict();
   const NAVY_COLORS = config.client.navyColors;
-  const { data, loading } = useConflictFeed<NavalData>('/api/ships', 300000);
+  const { data, loading, error } = useConflictFeed<NavalData>('/api/ships', 300000);
 
   // Group by navy
   const byNavy: Record<string, NavalVessel[]> = {};
@@ -45,7 +46,8 @@ export default function NavalPanel() {
         <span className="status-dot" style={{ background: 'var(--blue)' }} />
         NAVAL TRACKER
         <span className="ml-auto text-[9px] text-(--text-secondary) font-normal normal-case tracking-normal">
-          {data?.totalTracked || 0} vessels // OSINT
+          {data && (!data.trackerOk || error) && <span className="text-(--amber)">{data.tracker ? 'USNI feed down' : 'saved list'} · </span>}
+          {data?.totalTracked || 0} vessels // USNI + OSINT
         </span>
       </div>
 

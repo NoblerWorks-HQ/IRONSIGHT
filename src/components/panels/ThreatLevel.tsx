@@ -2,9 +2,11 @@
 
 import { useConflict } from '@/lib/conflicts/context';
 import { useLatestFeed, useTick } from '@/lib/hooks';
-import { assessThreat, type ThreatLevel as Level } from '@/lib/threat';
+import { assessBuildUp, type BuildUpLevel } from '@/lib/buildup';
+import { useAircraftPeaks } from '@/lib/useAircraftPeaks';
+import { assessThreat, type ThreatLevel as Level, type ThreatSignal } from '@/lib/threat';
 import type {
-  AlertData, ChokepointData, ConnectivityData, DroneData, StrikeEvent,
+  AirspaceData, AlertData, ChokepointData, ConnectivityData, DiplomacyData, DroneData, FlightData, NavalData, StrikeEvent,
 } from '@/lib/types/api';
 
 const LEVEL_CLASS: Record<Level, string> = {
@@ -15,7 +17,27 @@ const LEVEL_CLASS: Record<Level, string> = {
   CRITICAL: 'threat-critical',
 };
 
+const BUILD_UP_CLASS: Record<BuildUpLevel, string> = {
+  LOW: 'threat-low',
+  RAISED: 'threat-guarded',
+  HIGH: 'threat-elevated',
+  'VERY HIGH': 'threat-high',
+};
+
 const MINUTE = 60_000;
+
+function Signals({ signals }: { signals: ThreatSignal[] }) {
+  return (
+    <ul className="space-y-1 text-[10px]">
+      {signals.map(s => (
+        <li key={s.label} className={`flex justify-between gap-3 ${s.available ? '' : 'text-(--text-secondary)'}`}>
+          <span>{s.label}: {s.detail}</span>
+          <span className="shrink-0 font-bold">{s.available ? `${s.points}/${s.max}` : 'not scored'}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 // Reads what the panels have already fetched, so scoring adds no upstream calls.
 // Max ages are a few polls of each feed; anything older counts as missing.
@@ -34,6 +56,13 @@ export default function ThreatLevel() {
     hasDroneTracker: config.client.hasDroneTracker,
   });
 
+  const flights = useLatestFeed<FlightData>('/api/flights', 10 * MINUTE);
+  const naval = useLatestFeed<NavalData>('/api/ships', 20 * MINUTE);
+  const diplomacy = useLatestFeed<DiplomacyData>('/api/diplomacy', 30 * MINUTE);
+  const airspace = useLatestFeed<AirspaceData>('/api/airspace', 30 * MINUTE);
+  const peaks = useAircraftPeaks(config.key, flights);
+  const buildUp = config.status === 'watch' ? assessBuildUp({ flights, peaks, naval, diplomacy, airspace }) : null;
+
   return (
     <>
       <button
@@ -46,9 +75,16 @@ export default function ThreatLevel() {
         <span className={`text-sm font-bold ${level ? LEVEL_CLASS[level] : 'text-(--text-secondary)'}`}>
           {level ?? 'NO DATA'}
         </span>
-        {config.status === 'watch' && <span className="text-[10px] text-(--amber)">WATCH</span>}
         {level && partial && <span className="text-[10px] text-(--amber)">PARTIAL</span>}
         {score !== null && <span className="hidden 2xl:inline text-[10px] text-(--text-secondary)">{score}/100</span>}
+        {buildUp && (
+          <>
+            <span className="text-[10px] text-(--text-secondary) tracking-wider">BUILD-UP</span>
+            <span className={`text-sm font-bold ${buildUp.level ? BUILD_UP_CLASS[buildUp.level] : 'text-(--text-secondary)'}`}>
+              {buildUp.level ?? 'NO DATA'}
+            </span>
+          </>
+        )}
       </button>
 
       <div
@@ -56,23 +92,26 @@ export default function ThreatLevel() {
         popover="auto"
         className="fixed inset-x-0 top-16 bottom-auto m-auto w-96 max-w-[95vw] border border-(--border-color) bg-(--bg-secondary) p-3 text-(--text-primary)"
       >
+        {buildUp && (
+          <div className="mb-3 border-b border-(--border-color) pb-3">
+            <h2 className="mb-2 text-[11px] font-bold tracking-wider">
+              BUILD-UP: {buildUp.level ?? 'NO DATA'}{buildUp.score !== null ? ` (${buildUp.score}/100)` : ''}
+            </h2>
+            <p className="mb-2 text-[10px] leading-tight text-(--amber)">
+              Watch theater: a build-up with no confirmed attack. This score counts preparation; the threat level
+              below counts attacks and disruption, so a low level there does not mean calm.
+            </p>
+            <Signals signals={buildUp.signals} />
+            <p className="mt-2 text-[9px] leading-tight text-(--text-secondary)">
+              &quot;Usual&quot; aircraft numbers are learned in this browser, only while the page is open. They are learned
+              during the current tension, so they show change from here on, not from peacetime.
+            </p>
+          </div>
+        )}
         <h2 className="mb-2 text-[11px] font-bold tracking-wider">
           THREAT LEVEL: {level ?? 'NO DATA'}{score !== null ? ` (${score}/100)` : ''}
         </h2>
-        {config.status === 'watch' && (
-          <p className="mb-2 text-[10px] leading-tight text-(--amber)">
-            Watch theater: a build-up with no confirmed attack. The score counts attacks and disruption,
-            not military build-up, so a low level here does not mean calm.
-          </p>
-        )}
-        <ul className="space-y-1 text-[10px]">
-          {signals.map(s => (
-            <li key={s.label} className={`flex justify-between gap-3 ${s.available ? '' : 'text-(--text-secondary)'}`}>
-              <span>{s.label}: {s.detail}</span>
-              <span className="shrink-0 font-bold">{s.available ? `${s.points}/${s.max}` : 'not scored'}</span>
-            </li>
-          ))}
-        </ul>
+        <Signals signals={signals} />
         <p className="mt-2 text-[9px] leading-tight text-(--text-secondary)">
           An automatic activity score from the feeds on this page, not an official assessment or a safety warning.
           Feeds with no data are left out of the score.

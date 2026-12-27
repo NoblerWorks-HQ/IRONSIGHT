@@ -6,10 +6,11 @@ import type { ConflictConfig } from './types';
 
 // The US Navy entries below come from this weekly report, which names the sea
 // area only: the exact coordinates are placed by hand inside that area.
-// To refresh: read the newest report, update the list, and change this date.
-const USNI_2026_12_07 = {
-  reportedAt: '2026-12-07',
-  sourceUrl: 'https://news.usni.org/2026/12/07/usni-news-fleet-and-marine-tracker-dec-7-2026',
+// This is the fallback list: the ships route reads newer reports from the USNI
+// feed by itself (lib/usni.ts) and moves, adds or drops ships.
+const USNI_2026_12_21 = {
+  reportedAt: '2026-12-21',
+  sourceUrl: 'https://news.usni.org/2026/12/21/usni-news-fleet-and-marine-tracker-dec-21-2026',
 };
 
 export const iranIsrael: ConflictConfig = {
@@ -148,7 +149,7 @@ export const iranIsrael: ConflictConfig = {
     },
 
     navyOrder: ['US Navy', 'Royal Navy', 'French Navy', 'Israeli Navy', 'Saudi Navy', 'Iran Navy', 'IRGC Navy'],
-    maritimeRegions: ['Persian Gulf', 'Red Sea', 'Eastern Med', 'Strait of Hormuz', 'Mediterranean', 'Arabian Sea'],
+    maritimeRegions: ['Persian Gulf', 'Red Sea', 'Eastern Med', 'Strait of Hormuz', 'Mediterranean', 'Arabian Sea', 'Gulf of Oman', 'Gulf of Aden'],
 
     countryColors: {
       'Lebanon': '#e06030', 'Iran': '#cc3355', 'Iraq': '#cc8833', 'Syria': '#aa7744',
@@ -311,29 +312,29 @@ export const iranIsrael: ConflictConfig = {
     // Vessels without reportedAt have no recorded report date: the panel shows
     // "date unknown" and the map dims them.
     ships: [
-      { name: 'USS George H.W. Bush', hull: 'CVN-77', type: 'Aircraft Carrier', class: 'Nimitz-class', navy: 'US Navy', lat: 19.6, lon: 63.0, status: 'Deployed', region: 'Arabian Sea', group: 'Carrier Strike Group 10', ...USNI_2026_12_07 },
-      { name: 'USS Theodore Roosevelt', hull: 'CVN-71', type: 'Aircraft Carrier', class: 'Nimitz-class', navy: 'US Navy', lat: 17.6, lon: 61.6, status: 'Deployed', region: 'Arabian Sea', group: 'Carrier Strike Group 9', ...USNI_2026_12_07 },
-      { name: 'USS Chosin', hull: 'CG-65', type: 'Cruiser', class: 'Ticonderoga-class', navy: 'US Navy', lat: 17.2, lon: 62.3, status: 'Deployed', region: 'Arabian Sea', group: 'Carrier Strike Group 9', ...USNI_2026_12_07 },
-      { name: 'USS Paul Hamilton', hull: 'DDG-60', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 18.1, lon: 61.1, status: 'Deployed', region: 'Arabian Sea', group: 'Carrier Strike Group 9', ...USNI_2026_12_07 },
-      { name: 'USS Decatur', hull: 'DDG-73', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 17.0, lon: 61.0, status: 'Deployed', region: 'Arabian Sea', group: 'Carrier Strike Group 9', ...USNI_2026_12_07 },
-      { name: 'USS Makin Island', hull: 'LHD-8', type: 'Amphibious Assault Ship', class: 'Wasp-class', navy: 'US Navy', lat: 20.4, lon: 61.6, status: 'Deployed', region: 'Arabian Sea', group: 'Makin Island ARG', ...USNI_2026_12_07 },
-      { name: 'USS John P. Murtha', hull: 'LPD-26', type: 'Amphibious Transport Dock', class: 'San Antonio-class', navy: 'US Navy', lat: 20.9, lon: 62.3, status: 'Deployed', region: 'Arabian Sea', group: 'Makin Island ARG', ...USNI_2026_12_07 },
-      { name: 'USS Princeton', hull: 'CG-59', type: 'Cruiser', class: 'Ticonderoga-class', navy: 'US Navy', lat: 21.6, lon: 61.4, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_07 },
-      { name: 'USS Mason', hull: 'DDG-87', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 22.2, lon: 62.4, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_07 },
-      { name: 'USS Donald Cook', hull: 'DDG-75', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 19.1, lon: 63.7, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_07 },
-      { name: 'USS Shoup', hull: 'DDG-86', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 20.1, lon: 64.2, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_07 },
-      { name: 'USS Ross', hull: 'DDG-71', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 21.4, lon: 63.6, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_07 },
-      { name: 'USS John Paul Jones', hull: 'DDG-53', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 22.6, lon: 61.2, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_07 },
-      { name: 'USS Rafael Peralta', hull: 'DDG-115', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 18.6, lon: 62.6, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_07 },
-      { name: 'USS Carl M. Levin', hull: 'DDG-120', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 23.0, lon: 63.2, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_07 },
-      { name: 'USS Wayne E. Meyer', hull: 'DDG-108', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 18.4, lon: 64.6, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_07 },
-      { name: 'USS Charleston', hull: 'LCS-18', type: 'Littoral Combat Ship', class: 'Independence-class', navy: 'US Navy', lat: 23.4, lon: 61.9, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_07 },
-      { name: 'USS Santa Barbara', hull: 'LCS-32', type: 'Littoral Combat Ship', class: 'Independence-class', navy: 'US Navy', lat: 22.0, lon: 64.6, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_07 },
-      { name: 'USS Jason Dunham', hull: 'DDG-109', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 18.6, lon: 39.4, status: 'Deployed', region: 'Red Sea', ...USNI_2026_12_07 },
-      { name: 'USS Gonzalez', hull: 'DDG-66', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 16.4, lon: 40.9, status: 'Deployed', region: 'Red Sea', ...USNI_2026_12_07 },
-      { name: 'USS Bulkeley', hull: 'DDG-84', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 34.4, lon: 24.2, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_07 },
-      { name: 'USS Oscar Austin', hull: 'DDG-79', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 33.9, lon: 26.2, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_07 },
-      { name: 'USS Paul Ignatius', hull: 'DDG-117', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 34.3, lon: 28.4, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_07 },
+      { name: 'USS George H.W. Bush', hull: 'CVN-77', type: 'Aircraft Carrier', class: 'Nimitz-class', navy: 'US Navy', lat: 19.6, lon: 63.0, status: 'Deployed', region: 'Arabian Sea', group: 'Carrier Strike Group 10', ...USNI_2026_12_21 },
+      { name: 'USS Theodore Roosevelt', hull: 'CVN-71', type: 'Aircraft Carrier', class: 'Nimitz-class', navy: 'US Navy', lat: 17.6, lon: 61.6, status: 'Deployed', region: 'Arabian Sea', group: 'Carrier Strike Group 9', ...USNI_2026_12_21 },
+      { name: 'USS Chosin', hull: 'CG-65', type: 'Cruiser', class: 'Ticonderoga-class', navy: 'US Navy', lat: 17.2, lon: 62.3, status: 'Deployed', region: 'Arabian Sea', group: 'Carrier Strike Group 9', ...USNI_2026_12_21 },
+      { name: 'USS Paul Hamilton', hull: 'DDG-60', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 18.1, lon: 61.1, status: 'Deployed', region: 'Arabian Sea', group: 'Carrier Strike Group 9', ...USNI_2026_12_21 },
+      { name: 'USS Decatur', hull: 'DDG-73', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 17.0, lon: 61.0, status: 'Deployed', region: 'Arabian Sea', group: 'Carrier Strike Group 9', ...USNI_2026_12_21 },
+      { name: 'USS Makin Island', hull: 'LHD-8', type: 'Amphibious Assault Ship', class: 'Wasp-class', navy: 'US Navy', lat: 20.4, lon: 61.6, status: 'Deployed', region: 'Arabian Sea', group: 'Makin Island ARG', ...USNI_2026_12_21 },
+      { name: 'USS John P. Murtha', hull: 'LPD-26', type: 'Amphibious Transport Dock', class: 'San Antonio-class', navy: 'US Navy', lat: 20.9, lon: 62.3, status: 'Deployed', region: 'Arabian Sea', group: 'Makin Island ARG', ...USNI_2026_12_21 },
+      { name: 'USS Princeton', hull: 'CG-59', type: 'Cruiser', class: 'Ticonderoga-class', navy: 'US Navy', lat: 21.6, lon: 61.4, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_21 },
+      { name: 'USS Mason', hull: 'DDG-87', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 22.2, lon: 62.4, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_21 },
+      { name: 'USS Donald Cook', hull: 'DDG-75', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 19.1, lon: 63.7, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_21 },
+      { name: 'USS Shoup', hull: 'DDG-86', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 20.1, lon: 64.2, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_21 },
+      { name: 'USS Ross', hull: 'DDG-71', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 21.4, lon: 63.6, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_21 },
+      { name: 'USS John Paul Jones', hull: 'DDG-53', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 22.6, lon: 61.2, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_21 },
+      { name: 'USS Rafael Peralta', hull: 'DDG-115', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 18.6, lon: 62.6, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_21 },
+      { name: 'USS Carl M. Levin', hull: 'DDG-120', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 23.0, lon: 63.2, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_21 },
+      { name: 'USS Wayne E. Meyer', hull: 'DDG-108', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 18.4, lon: 64.6, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_21 },
+      { name: 'USS Charleston', hull: 'LCS-18', type: 'Littoral Combat Ship', class: 'Independence-class', navy: 'US Navy', lat: 23.4, lon: 61.9, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_21 },
+      { name: 'USS Santa Barbara', hull: 'LCS-32', type: 'Littoral Combat Ship', class: 'Independence-class', navy: 'US Navy', lat: 22.0, lon: 64.6, status: 'Deployed', region: 'Arabian Sea', ...USNI_2026_12_21 },
+      { name: 'USS Jason Dunham', hull: 'DDG-109', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 18.6, lon: 39.4, status: 'Deployed', region: 'Red Sea', ...USNI_2026_12_21 },
+      { name: 'USS Gonzalez', hull: 'DDG-66', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 16.4, lon: 40.9, status: 'Deployed', region: 'Red Sea', ...USNI_2026_12_21 },
+      { name: 'USS Bulkeley', hull: 'DDG-84', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 34.4, lon: 24.2, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_21 },
+      { name: 'USS Oscar Austin', hull: 'DDG-79', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 33.9, lon: 26.2, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_21 },
+      { name: 'USS Paul Ignatius', hull: 'DDG-117', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 34.3, lon: 28.4, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_21 },
       { name: 'HMS Diamond', hull: 'D34', type: 'Destroyer', class: 'Type 45', navy: 'Royal Navy', lat: 14.2, lon: 42.5, status: 'Active', region: 'Red Sea', group: 'Op Prosperity Guardian' },
       { name: 'FS Alsace', hull: 'D656', type: 'Frigate', class: 'FREMM-class', navy: 'French Navy', lat: 34.5, lon: 33.2, status: 'Deployed', region: 'Eastern Med' },
       { name: 'INS Magen', hull: "Sa'ar 6", type: 'Corvette', class: "Sa'ar 6-class", navy: 'Israeli Navy', lat: 32.8, lon: 34.5, status: 'Patrol', region: 'Eastern Med' },
@@ -344,6 +345,18 @@ export const iranIsrael: ConflictConfig = {
       { name: 'HMS Al Riyadh', hull: 'F-3000S', type: 'Frigate', class: 'Al Riyadh-class', navy: 'Saudi Navy', lat: 20.5, lon: 39.8, status: 'Patrol', region: 'Red Sea' },
     ],
     shipRegions: ['Persian Gulf', 'Red Sea', 'Eastern Med', 'Arabian Sea', 'Mediterranean'],
+    fleetAreas: [
+      { match: /persian gulf|arabian gulf/i, region: 'Persian Gulf', lat: 26.9, lon: 51.5, spread: 0.6 },
+      { match: /gulf of oman/i, region: 'Gulf of Oman', lat: 24.6, lon: 58.8, spread: 0.5 },
+      { match: /gulf of aden/i, region: 'Gulf of Aden', lat: 12.4, lon: 47.5, spread: 0.6 },
+      { match: /arabian sea/i, region: 'Arabian Sea', lat: 20.0, lon: 62.5, spread: 2.5 },
+      { match: /red sea/i, region: 'Red Sea', lat: 19.0, lon: 39.0, spread: 0.8 },
+      { match: /eastern mediterranean/i, region: 'Eastern Med', lat: 33.8, lon: 32.0, spread: 0.8 },
+      { match: /mediterranean/i, region: 'Mediterranean', lat: 34.0, lon: 26.5, spread: 0.8 },
+    ],
+
+    diplomacyQuery: '(Iran+OR+Israel+OR+Iraq+OR+Lebanon)+embassy+(evacuate+OR+closes+OR+suspends+OR+leave)+when:7d',
+    diplomacyAbout: /iran|israel|tehran|tel aviv|jerusalem|iraq|baghdad|leban|beirut|syria|yemen/i,
 
     chokepoints: [
       { id: 'chokepoint6', name: 'Strait of Hormuz' },

@@ -53,5 +53,15 @@ export function summarizeCountry(
   const routing = percentOfNormal(find('bgp'), nowSeconds);
   const known = [probing, routing].filter((v): v is number => v !== null);
   // Either signal dropping is an outage: routes can stay announced while hosts go dark.
-  return { ...country, probing, routing, status: connectivityStatus(known.length ? Math.min(...known) : null) };
+  const worst = known.length ? Math.min(...known) : null;
+  // The same reading a day earlier, compared signal by signal.
+  const dayAgo = nowSeconds - 86_400;
+  const before = (ds: string) => {
+    const s = find(ds);
+    return percentOfNormal(s && { ...s, values: s.values.slice(0, Math.max(0, Math.floor((dayAgo - s.from) / s.step) + 1)) }, dayAgo);
+  };
+  const changes = [[probing, before('ping-slash24')], [routing, before('bgp')]]
+    .flatMap(([now, then]) => (now !== null && then !== null ? [now - then] : []));
+  const change24h = changes.length ? changes.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a)) : null;
+  return { ...country, probing, routing, status: connectivityStatus(worst), change24h };
 }

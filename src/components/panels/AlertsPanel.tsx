@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useConflictFeed } from '@/lib/hooks';
+import { useConflictFeed, useLatestFeed } from '@/lib/hooks';
+import { isNewRestriction } from '@/lib/airspace';
 import { useConflict } from '@/lib/conflicts/context';
 import { playAlertSound } from '@/lib/generateAlert';
-import type { AlertData, DroneData } from '@/lib/types/api';
+import type { AirspaceData, AlertData, DroneData } from '@/lib/types/api';
 
 const TYPE_ICONS: Record<string, string> = {
   MISSILE: '🚀',
@@ -14,6 +15,31 @@ const TYPE_ICONS: Record<string, string> = {
   INFILTRATION: '⚠',
   ALERT: '🔴',
 };
+
+function AirspaceList() {
+  const data = useLatestFeed<AirspaceData>('/api/airspace', 30 * 60_000);
+  return (
+    <div className="border-t border-(--border-color)">
+      <div className="px-3 py-1 text-[9px] tracking-widest text-(--text-secondary) bg-(--bg-panel-header)">US AIRSPACE LIMITS // FAA</div>
+      {!data ? (
+        <div className="px-3 py-1.5 text-[9px] text-(--amber)">No data from the FAA list</div>
+      ) : data.restrictions.length === 0 ? (
+        <div className="px-3 py-1.5 text-[9px] text-(--text-secondary)">None listed for Miami or San Juan</div>
+      ) : data.restrictions.map(r => (
+        <a key={r.id} href="https://tfr.faa.gov/" target="_blank" rel="noopener noreferrer" className="data-row block hover:bg-[rgba(var(--accent-rgb),0.1)]!">
+          <div className="flex items-center justify-between gap-2 text-[10px]">
+            <span>{r.place}</span>
+            {/* The list only gives a date. */}
+            {/* eslint-disable-next-line react-hooks/purity */}
+            {!r.routine && isNewRestriction(r, Date.now()) && <span className="font-bold text-(--amber)">NEW</span>}
+          </div>
+          <div className="text-[8px] text-(--text-secondary)">{r.kind}{r.routine ? ' (routine)' : ''} · issued {r.created}</div>
+        </a>
+      ))}
+      <p className="px-3 py-1 text-[8px] leading-tight text-(--text-secondary)">Florida Straits side and Puerto Rico only. No free source covers Cuba&apos;s own airspace.</p>
+    </div>
+  );
+}
 
 export default function AlertsPanel() {
   const { config } = useConflict();
@@ -141,13 +167,16 @@ export default function AlertsPanel() {
           </div>
         )}
         {noFeed ? (
-          <div className="flex flex-col items-center justify-center h-full p-4 text-center">
+          <>
+          <div className="flex flex-col items-center p-4 text-center">
             <div className="text-sm font-bold text-(--text-secondary) mb-1">NO SIREN FEED</div>
             <div className="text-[9px] text-(--text-secondary)">
               There is no public air-raid alert feed for this theater, so none is shown here.
               This is not an all clear: watch the news, Telegram and strike panels.
             </div>
           </div>
+          {config.client.hasAirspaceFeed && <AirspaceList />}
+          </>
         ) : loading ? (
           <div className="p-3">
             <div className="loading-shimmer h-20 rounded-sm" />

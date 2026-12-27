@@ -47,3 +47,10 @@ test('a country takes the worse of its two signals', () => {
     [series(flat(100)), series([...flat(100), 10, 10, 10], 'ping-slash24')], 103 * 600);
   assert.deepEqual([r.routing, r.probing, r.status], [100, 10, 'BLACKOUT']);
 });
+
+test('the 24-hour change compares with the same signal a day earlier', () => {
+  const at = values => summarizeCountry({ code: 'IR', name: 'Iran', flag: '' }, [series(values)], (values.length - 1) * 600).change24h;
+  assert.equal(at([...Array(200).fill(100), ...Array(10).fill(60)]), -40);
+  assert.equal(at(Array(300).fill(100)), 0);
+  assert.equal(at(flat(100)), null, 'less than a day of data');
+});

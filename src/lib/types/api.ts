@@ -57,9 +57,20 @@ export interface NavalVessel {
   sourceUrl?: string;
   group?: string;
 }
+// Between the two newest weekly USNI reports. where = region it entered, or the
+// area that now lists it (null = no longer in the report).
+export interface FleetChange {
+  name: string;
+  hull: string;
+  kind: 'arrived' | 'left';
+  where: string | null;
+}
 export interface NavalData {
   totalTracked: number;
   ships: NavalVessel[];
+  tracker: { date: string; url: string } | null; // newest USNI report used; null = saved list only
+  trackerOk: boolean; // false = the USNI feed did not answer
+  changes: FleetChange[];
   updated: string;
   note: string;
 }
@@ -144,6 +155,7 @@ export interface FlightData {
   total: number;
   military: number;
   flights: MilFlight[];
+  sourceOk: boolean; // false = adsb.lol failed in part or whole, so the list is incomplete
   source: string;
   updated: string;
 }
@@ -173,10 +185,46 @@ export interface CountryConnectivity {
   probing: number | null; // responding networks, % of the 7-day median
   routing: number | null; // announced networks (BGP), % of the 7-day median
   status: ConnectivityStatus;
+  change24h: number | null; // percentage points against 24 hours ago
 }
 export interface ConnectivityData {
   countries: CountryConnectivity[];
   source: string;
+  updated: string;
+}
+
+// --- /api/grid ---
+export interface GridData {
+  latest: {
+    forecastMw: number; // expected shortfall at the evening peak
+    lastPeakMw: number | null; // worst shortfall of the day before
+    demandMw: number | null;
+    date: string;
+    url: string;
+  } | null; // null = no report in the last 60 hours
+  previousMw: number | null; // forecast in the report before
+  collapse: { date: string; url: string } | null; // grid collapse named in the last 48 hours
+  source: string;
+  updated: string;
+}
+
+// --- /api/airspace ---
+export interface AirspaceRestriction {
+  id: string;
+  kind: string; // FAA type, e.g. SECURITY
+  place: string;
+  created: string; // YYYY-MM-DD
+  routine: boolean; // presidential travel or a public event
+}
+export interface AirspaceData {
+  restrictions: AirspaceRestriction[]; // newest first
+  source: string;
+  updated: string;
+}
+
+// --- /api/diplomacy ---
+export interface DiplomacyData {
+  headlines: { title: string; source: string; url: string; time: string }[]; // last 7 days, newest first
   updated: string;
 }
 

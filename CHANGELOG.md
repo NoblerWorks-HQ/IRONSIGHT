@@ -6,7 +6,13 @@ Notable user-visible changes. Newest first.
 
 - **New theater: Cuba, marked WATCH.** It is a build-up, not an active war, so it carries an amber WATCH tag and its threat breakdown says a low score does not mean calm. A third THEATER button covers the US military build-up around Cuba: news and Telegram (Spanish translated), military aircraft from Florida to Puerto Rico, ships that reports place near the island, traffic through the Yucatan Channel and Windward Passage, Cuba's internet status, satellite heat and prediction markets.
 - **Cuba has no public siren feed**, so its alert panel says NO SIREN FEED instead of "all clear", and sirens are not part of its threat score.
-- **Talk of a strike is not shown as a strike.** In the Cuba theater, wording such as "may strike", "weighs an attack" or "missile crisis" does not create strike entries or map pins.
+- **Talk of a strike is not shown as a strike.** In the Cuba theater, wording such as "may strike", "weighs an attack" or "missile crisis" does not create strike entries or map pins, and neither does naming a weapon, such as "rocket launchers reported".
+- **US Navy ships now update themselves, in every theater.** The app reads the weekly USNI fleet report and adds, moves or drops ships. If the report cannot be read, the panel says so and shows the saved list.
+- **What changed.** A new line under the header lists movement: ships arriving or leaving, embassy pull-outs and internet drops, plus power, airspace and attack headlines for Cuba. It names any feed that has not answered.
+- **Build-up score for Cuba**, beside the threat level: US ships reported near, embassy pull-outs, new US airspace limits, and tankers and surveillance aircraft against their usual number, which your browser learns over about a week.
+- **Cuba power status.** The forecast power shortfall for the evening peak is shown with internet status.
+- **US airspace limits near Cuba**, from the FAA, are listed in the alert panel.
+- **A ceasefire tag is ready** for a theater where the fighting stops. None uses it yet.
 - **Regional threat monitor no longer shows CLEAR when its news feed is down.** A country whose search failed says NO DATA, and the panel says when the news is unavailable. This affected every theater.
 
 ## 2026-12-21

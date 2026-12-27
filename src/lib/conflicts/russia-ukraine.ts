@@ -9,9 +9,9 @@ import type { ConflictConfig } from './types';
 // The US Navy entries below come from this weekly report, which names the sea
 // area only: the exact coordinates are placed by hand inside that area.
 // To refresh: read the newest report, update the list, and change this date.
-const USNI_2026_12_07 = {
-  reportedAt: '2026-12-07',
-  sourceUrl: 'https://news.usni.org/2026/12/07/usni-news-fleet-and-marine-tracker-dec-7-2026',
+const USNI_2026_12_21 = {
+  reportedAt: '2026-12-21',
+  sourceUrl: 'https://news.usni.org/2026/12/21/usni-news-fleet-and-marine-tracker-dec-21-2026',
 };
 
 export const russiaUkraine: ConflictConfig = {
@@ -348,9 +348,9 @@ export const russiaUkraine: ConflictConfig = {
     // Vessels without reportedAt have no recorded report date: the panel shows
     // "date unknown" and the map dims them.
     ships: [
-      { name: 'USS Bulkeley', hull: 'DDG-84', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 34.4, lon: 24.2, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_07 },
-      { name: 'USS Oscar Austin', hull: 'DDG-79', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 33.9, lon: 26.2, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_07 },
-      { name: 'USS Paul Ignatius', hull: 'DDG-117', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 34.3, lon: 28.4, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_07 },
+      { name: 'USS Bulkeley', hull: 'DDG-84', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 34.4, lon: 24.2, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_21 },
+      { name: 'USS Oscar Austin', hull: 'DDG-79', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 33.9, lon: 26.2, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_21 },
+      { name: 'USS Paul Ignatius', hull: 'DDG-117', type: 'Destroyer', class: 'Arleigh Burke-class', navy: 'US Navy', lat: 34.3, lon: 28.4, status: 'Deployed', region: 'Mediterranean', ...USNI_2026_12_21 },
       { name: 'Admiral Makarov', hull: '799', type: 'Frigate', class: 'Admiral Grigorovich-class', navy: 'Russian Navy', lat: 44.60, lon: 37.80, status: 'Kalibr Carrier', region: 'Black Sea', group: 'Black Sea Fleet' },
       { name: 'Admiral Essen', hull: '751', type: 'Frigate', class: 'Admiral Grigorovich-class', navy: 'Russian Navy', lat: 43.40, lon: 36.90, status: 'Active', region: 'Black Sea', group: 'Black Sea Fleet' },
       { name: 'Rostov-on-Don', hull: 'B-237', type: 'Submarine', class: 'Kilo-class (Improved)', navy: 'Russian Navy', lat: 44.72, lon: 37.79, status: 'In Port (Novorossiysk)', region: 'Black Sea', group: 'Black Sea Fleet' },
@@ -364,6 +364,14 @@ export const russiaUkraine: ConflictConfig = {
       { name: 'FS Auvergne', hull: 'D654', type: 'Frigate', class: 'FREMM-class', navy: 'NATO', lat: 35.20, lon: 26.50, status: 'Deployed', region: 'Eastern Med', group: 'NATO SNMG2' },
     ],
     shipRegions: ['Black Sea', 'Sea of Azov', 'Eastern Med', 'Kerch Strait', 'Mediterranean'],
+    fleetAreas: [
+      { match: /black sea/i, region: 'Black Sea', lat: 43.3, lon: 31.0, spread: 1 },
+      { match: /eastern mediterranean/i, region: 'Eastern Med', lat: 33.8, lon: 32.0, spread: 0.8 },
+      { match: /mediterranean/i, region: 'Mediterranean', lat: 34.0, lon: 26.5, spread: 0.8 },
+    ],
+
+    diplomacyQuery: '(Ukraine+OR+Kyiv+OR+Moscow)+embassy+(evacuate+OR+closes+OR+suspends+OR+leave)+when:7d',
+    diplomacyAbout: /ukrain|kyiv|russia|moscow|belarus/i,
 
     chokepoints: [
       { id: 'chokepoint3', name: 'Bosporus' },
