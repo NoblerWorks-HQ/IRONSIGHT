@@ -31,9 +31,9 @@ If you want something like IRONSIGHT built for your domain, [get in touch](https
 
 Real-time OSINT command center for monitoring active conflicts. A single dashboard that aggregates open-source intelligence from news, Telegram, military tracking, financial markets, satellite thermal data, and live air-threat feeds.
 
-**Two wars and a watch theater, one dashboard.** A toggle in the header flips the entire dashboard between:
+**A war, a ceasefire and a watch theater, one dashboard.** A toggle in the header flips the entire dashboard between:
 
-- **Iran / Israel** — the Middle East theater (default)
+- **Iran / Israel** *(ceasefire)* — the Middle East theater (default). Marked CEASEFIRE after the US-Iran ceasefire; strikes in the wider region continue
 - **Russia / Ukraine** — the Eastern Europe theater
 - **Cuba** *(watch)* — the Caribbean theater: the US military build-up around the island. Marked WATCH because it is a build-up, not an active war
 
@@ -56,9 +56,12 @@ Built with Next.js, TypeScript, Tailwind CSS, and Leaflet. **No API keys require
 - **Missile / Strike Tracker** — Weapon-type classification and severity scoring
 - **Regional Threat Monitor** — Per-country threat levels across the theater's neighbors
 - **Military Airspace** — Live military aircraft tracking via adsb.lol, region-filtered per theater
-- **Naval Tracker** - Curated list of vessels from public reports, not a live AIS feed; each shows the date of its report, or says the date is unknown
+- **Naval Tracker** - US Navy ships kept current from the weekly USNI fleet report, plus a curated list of other vessels. Not a live AIS feed; each shows the date of its report, or says the date is unknown
 - **Shipping Lanes** - Daily ship counts through Hormuz, Bab el-Mandeb and Suez, Bosporus and Kerch, or the Yucatan Channel and Windward Passage, against the same week last year
 - **Internet Status** - Country-level internet outages, from active probing and BGP routing
+- **What Changed** - One line under the header: ships arriving or leaving, embassy pull-outs, internet changes and, for Cuba, attack headlines, power shortfall and new US airspace limits
+- **Build-Up Score** *(Cuba)* - LOW to VERY HIGH, from US ships reported near, embassy pull-outs, new US airspace limits, and support aircraft against their usual number (learned in your browser over about a week)
+- **Power Grid** *(Cuba)* - The daily power shortfall forecast, in the Internet + Power panel
 - **Threat Level** - A 0-100 activity score built from the live feeds, with a click-through breakdown; feeds that are down are left out, not counted as calm
 - **Defense & Markets** — Defense-contractor stocks, indices, VIX, gold, USD via Yahoo Finance
 - **Crypto Markets** — Bitcoin, Ethereum, Solana, BNB with 24h price changes
@@ -90,6 +93,9 @@ Full feature list and the API route table: [docs/FEATURES.md](docs/FEATURES.md).
 | NASA FIRMS | Fire / thermal-anomaly satellite data | NASA | Free, no key |
 | IMF PortWatch | Daily chokepoint ship transits | International Monetary Fund | Free, no key |
 | IODA | Country internet outages | Georgia Tech | Free, no key |
+| USNI News | Weekly US Navy fleet report (public RSS feed) | U.S. Naval Institute | Free, no key |
+| FAA | US temporary flight restrictions near Cuba | Federal Aviation Administration | Free, no key |
+| Cubadebate | Cuba's daily power shortfall forecast (state source) | Unión Eléctrica via Telegram | Free, no key |
 | adsb.lol | Military aircraft ADS-B tracking | Community ADS-B network | Free, no key |
 | Tzeva Adom | Israeli missile/rocket/drone alerts | Community mirror of Pikud HaOref | Free, no key |
 | Ubilling | Ukrainian oblast air-raid alerts | ubilling.net.ua | Free, no key |
@@ -172,7 +178,9 @@ IDF Official, Rocket Alert, Abu Ali Express, OSINT Defender, Warfare Analysis, R
 | Naval | 5 minutes |
 | Markets, Oil, Crypto & Polymarket | 10 minutes |
 | Fires (NASA FIRMS), internet status (IODA) | 10 minutes |
-| Shipping lanes (IMF PortWatch) | 1 hour |
+| Embassy headlines, US airspace limits | 10 minutes |
+| Cuba power status | 15 minutes |
+| Shipping lanes (IMF PortWatch), USNI fleet report | 1 hour |
 
 ## Getting Started
 
@@ -246,6 +254,7 @@ IRONSIGHT is a **viewer**, not a data owner. Every feed, dataset, headline, aler
 - **Satellite thermal:** [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/)
 - **Satellite imagery:** [NASA EOSDIS GIBS](https://nasa-gibs.github.io/gibs-api-docs/) (Global Imagery Browse Services), VIIRS on NOAA-21
 - **Shipping:** [IMF PortWatch](https://portwatch.imf.org/); **US Navy positions:** [USNI News Fleet Tracker](https://news.usni.org/category/fleet-tracker)
+- **US airspace limits:** [FAA](https://tfr.faa.gov/); **Cuba power status:** Unión Eléctrica via [Cubadebate](http://www.cubadebate.cu/)
 - **Internet outages:** [IODA](https://ioda.inetintel.cc.gatech.edu/), Georgia Institute of Technology
 - **Markets / energy:** Yahoo Finance; **crypto:** [CoinGecko](https://www.coingecko.com/); **prediction markets:** [Polymarket](https://polymarket.com/)
 - **Maps:** [Leaflet](https://leafletjs.com/); land, coastlines and borders from [Natural Earth](https://www.naturalearthdata.com/) via [world-atlas](https://github.com/topojson/world-atlas)

@@ -38,7 +38,11 @@ export async function GET(req: Request) {
         let category = 'REPORT';
         let severity: 'low' | 'medium' | 'high' | 'critical' = 'low';
 
-        if (claim.match(/intercept|iron dome|shoot down|arrow|david.s sling/)) {
+        // With attackWords set, naming a weapon is not enough: "rocket launchers
+        // seen near Havana" stays a plain report.
+        if (client.attackWords && !client.attackWords.test(claim)) {
+          category = 'REPORT';
+        } else if (claim.match(/intercept|iron dome|shoot down|arrow|david.s sling/)) {
           category = 'INTERCEPTION'; severity = 'high';
         } else if (claim.match(/missile|ballistic/)) {
           category = 'MISSILE'; severity = 'critical';
@@ -48,7 +52,7 @@ export async function GET(req: Request) {
           category = 'AIRSTRIKE'; severity = 'critical';
         } else if (claim.match(/rocket/)) {
           category = 'ROCKET'; severity = 'high';
-        } else if (claim.match(/strike|attack/) || client.attackWords?.test(claim)) {
+        } else if (claim.match(/strike|attack/) || client.attackWords) {
           category = 'STRIKE'; severity = 'medium';
         }
 

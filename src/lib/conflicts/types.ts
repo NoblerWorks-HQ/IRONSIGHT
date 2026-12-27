@@ -8,6 +8,8 @@
 // BOTH client components (via the conflict context) and server API routes
 // (via the ?conflict= query param). Keep it free of client-only imports.
 
+import type { FleetArea } from '../fleet';
+
 export type ConflictKey = 'iran-israel' | 'russia-ukraine' | 'cuba';
 
 export interface MapCity {
@@ -154,6 +156,10 @@ export interface ClientConfig {
 
   // Real-time drone/threat tracker layer on the map (only some theaters have a source)
   hasDroneTracker: boolean;
+
+  // Daily power-grid report and FAA airspace list (only some theaters have them)
+  hasGridFeed?: boolean;
+  hasAirspaceFeed?: boolean;
 }
 
 // ---- Server-facing config (read in API routes by ?conflict= param) ----
@@ -191,6 +197,17 @@ export interface ServerConfig {
   // ships route
   ships: StaticShip[];
   shipRegions: string[];
+  // Sections of the weekly USNI fleet report that belong to this theater
+  fleetAreas: FleetArea[];
+
+  // diplomacy route: Google News query, and what a headline must be about
+  diplomacyQuery: string;
+  diplomacyAbout: RegExp;
+
+  // grid route: Telegram channel that posts the daily power report
+  gridChannel?: string;
+  // airspace route: FAA air traffic centres to list (ZMA = Miami, ZSU = San Juan)
+  airspaceFacilities?: string[];
 
   // chokepoints route: IMF PortWatch ids to compare with last year
   chokepoints: { id: string; name: string }[];
@@ -211,7 +228,8 @@ export interface ConflictConfig {
   label: string;
   // 'war' = active fighting. 'watch' = tension or build-up with no confirmed
   // attack: the UI marks it, so it is not read as a war (or a low score as calm).
-  status: 'war' | 'watch';
+  // 'ceasefire' = the fighting has stopped by agreement but could resume.
+  status: 'war' | 'ceasefire' | 'watch';
   // Longer theater description shown in the header subtitle
   theater: string;
   client: ClientConfig;

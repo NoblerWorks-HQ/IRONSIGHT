@@ -3,11 +3,12 @@
 import { useState } from 'react';
 import { useConflictFeed, timeAgo, useTick } from '@/lib/hooks';
 import { useConflict } from '@/lib/conflicts/context';
-import type { RegionalData } from '@/lib/types/api';
+import type { RegionalData, RegionalLevel } from '@/lib/types/api';
 import { withAlpha } from '@/lib/color';
 
-const LEVEL_CONFIG: Record<string, { color: string; label: string }> = {
+const LEVEL_CONFIG: Record<RegionalLevel, { color: string; label: string }> = {
   CLEAR: { color: 'var(--green)', label: 'CLEAR' },
+  'NO DATA': { color: 'var(--text-secondary)', label: 'NO DATA' },
   MONITORING: { color: 'var(--blue)', label: 'MONITOR' },
   ALERT: { color: 'var(--amber)', label: 'ALERT' },
   CRITICAL: { color: 'var(--red)', label: 'CRITICAL' },
@@ -23,7 +24,7 @@ const SEVERITY_COLORS: Record<string, string> = {
 export default function RegionalAlertsPanel() {
   const { config } = useConflict();
   const COUNTRY_COLORS = config.client.countryColors;
-  const { data, loading } = useConflictFeed<RegionalData>('/api/regional-alerts', 60000);
+  const { data, loading, error } = useConflictFeed<RegionalData>('/api/regional-alerts', 60000);
   useTick(15000);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
 
@@ -45,6 +46,8 @@ export default function RegionalAlertsPanel() {
     const bTime = b.events[0]?.hoursAgo ?? 999;
     return aTime - bTime;
   }) : [];
+  const missing = sorted.filter(a => a.level === 'NO DATA').length;
+  const allMissing = !loading && missing === sorted.length; // also when nothing ever loaded
 
   return (
     <div className="panel h-full flex flex-col">
@@ -53,14 +56,16 @@ export default function RegionalAlertsPanel() {
           className="status-dot"
           style={{
             background: sorted.some(a => a.level === 'CRITICAL') ? 'var(--red)' :
-                        sorted.some(a => a.level === 'ALERT') ? 'var(--amber)' :
+                        sorted.some(a => a.level === 'ALERT') || missing > 0 || error ? 'var(--amber)' :
                         'var(--blue)',
             animation: sorted.some(a => a.level === 'CRITICAL') ? 'pulse-dot 0.5s ease-in-out infinite' : undefined,
           }}
         />
         REGIONAL THREAT MONITOR
         <span className="ml-auto text-[9px] text-(--text-secondary) font-normal normal-case tracking-normal">
-          {sorted.filter(a => a.level !== 'CLEAR').length} active
+          {error && data && <span className="text-(--amber)">not updating · </span>}
+          {missing > 0 && <span className="text-(--amber)">{missing} no data · </span>}
+          {sorted.filter(a => a.level !== 'CLEAR' && a.level !== 'NO DATA').length} active
         </span>
       </div>
 
@@ -71,9 +76,14 @@ export default function RegionalAlertsPanel() {
               <div key={i} className="loading-shimmer h-12 rounded-sm" />
             ))}
           </div>
+        ) : allMissing ? (
+          <div className="p-4 text-center text-xs text-(--amber)">
+            Regional news unavailable
+            <div className="mt-1 text-[9px] text-(--text-secondary)">Google News is not answering. This is not an all clear.</div>
+          </div>
         ) : (
           sorted.map((country, i) => {
-            const levelConfig = LEVEL_CONFIG[country.level] || LEVEL_CONFIG.CLEAR;
+            const levelConfig = LEVEL_CONFIG[country.level];
             const countryColor = COUNTRY_COLORS[country.name] || '#888';
             const hasEvents = country.events.length > 0;
             const isCollapsed = collapsed.has(country.name);

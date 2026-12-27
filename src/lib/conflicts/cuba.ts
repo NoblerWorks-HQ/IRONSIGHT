@@ -120,7 +120,7 @@ export const cuba: ConflictConfig = {
     },
 
     navyOrder: ['US Navy', 'US Coast Guard', 'Cuban Navy', 'Russian Navy'],
-    maritimeRegions: ['Florida Straits', 'North Coast', 'Windward Passage', 'Yucatan Channel', 'Caribbean'],
+    maritimeRegions: ['Florida Straits', 'North Coast', 'Windward Passage', 'Yucatan Channel', 'Caribbean', 'Gulf of Mexico'],
 
     countryColors: {
       'Cuba': '#cc3355', 'United States': '#4488cc', 'Venezuela': '#cc8833', 'Mexico': '#33aa77',
@@ -141,6 +141,8 @@ export const cuba: ConflictConfig = {
     alertStatusTitle: 'CUBA ALERT STATUS',
     hasAlertFeed: false,
     hasDroneTracker: false,
+    hasGridFeed: true,
+    hasAirspaceFeed: true,
     headlineNoise: PRE_CONFLICT_NOISE,
     attackWords: ATTACK_WORDS,
   },
@@ -252,7 +254,18 @@ export const cuba: ConflictConfig = {
       { name: 'USS Minneapolis-Saint Paul', hull: 'LCS-21', type: 'Littoral Combat Ship', class: 'Freedom-class', navy: 'US Navy', lat: 21.50, lon: -76.80, status: 'One report', region: 'North Coast', reportedAt: '2026-12-24', sourceUrl: 'https://www.yahoo.com/news/politics/articles/u-military-buildup-near-cuba-133842037.html' },
       { name: 'USNS Comfort', hull: 'T-AH-20', type: 'Hospital Ship', class: 'Mercy-class', navy: 'US Navy', lat: 23.90, lon: -80.60, status: 'Transit to Panama', region: 'Florida Straits', reportedAt: '2026-12-26', sourceUrl: 'https://en.cibercuba.com/noticias/2026-12-26-u1-e207888-s27061-nid349225-reportan-paso-buque-hospital-usns-comfort-frente' },
     ],
-    shipRegions: ['Florida Straits', 'North Coast', 'Windward Passage', 'Yucatan Channel', 'Caribbean'],
+    shipRegions: ['Florida Straits', 'North Coast', 'Windward Passage', 'Yucatan Channel', 'Caribbean', 'Gulf of Mexico'],
+    fleetAreas: [
+      { match: /florida strait/i, region: 'Florida Straits', lat: 24.0, lon: -81.0, spread: 0.3 },
+      { match: /caribbean|southern command/i, region: 'Caribbean', lat: 16.5, lon: -73.0, spread: 1.5 },
+      { match: /gulf of (?:mexico|america)/i, region: 'Gulf of Mexico', lat: 25.5, lon: -87.0, spread: 1.5 },
+    ],
+
+    diplomacyQuery: 'Cuba+(embassy+OR+diplomats+OR+consulate)+(evacuate+OR+closes+OR+suspends+OR+leave+OR+withdraw+OR+pull)+when:7d',
+    diplomacyAbout: /\bcuba\b|havana/i,
+
+    gridChannel: 'cubadebate',
+    airspaceFacilities: ['ZMA', 'ZSU'],
 
     // PortWatch has no Florida Straits entry; these are the two passages beside Cuba.
     chokepoints: [

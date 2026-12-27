@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { fetchWithTimeout, parseXML, getTextContent } from '@/lib/fetcher';
 import { getConflictFromRequest } from '@/lib/conflicts';
 import { stripPhrases } from '@/lib/headlines';
-import type { CountryEvent } from '@/lib/types/api';
+import { byLevel, regionalLevel } from '@/lib/regional';
+import type { CountryAlert, CountryEvent } from '@/lib/types/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,23 +42,12 @@ function scoreSeverity(title: string): 'critical' | 'high' | 'medium' | 'low' {
   return 'low';
 }
 
-function getAlertLevel(events: { severity: string; hoursAgo: number }[]): 'CLEAR' | 'MONITORING' | 'ALERT' | 'CRITICAL' {
-  // Only consider events from last 12 hours for alert level
-  const recent = events.filter(e => e.hoursAgo < 12);
-  if (recent.some(e => e.severity === 'critical')) return 'CRITICAL';
-  if (recent.some(e => e.severity === 'high')) return 'ALERT';
-  if (recent.length > 0) return 'MONITORING';
-  // If we have events but they're older, still show monitoring
-  if (events.length > 0) return 'MONITORING';
-  return 'CLEAR';
-}
-
 export async function GET(req: Request) {
   const { client, server } = getConflictFromRequest(req);
   const countryQueries = server.countryQueries.map(c => ({ name: c.country, flag: c.flag, query: c.query }));
 
   // Fetch 3 countries at a time to avoid rate limiting Google
-  const results: { name: string; flag: string; events: CountryEvent[]; level: string }[] = [];
+  const results: CountryAlert[] = [];
 
   // Process in batches of 3
   for (let i = 0; i < countryQueries.length; i += 3) {
@@ -70,10 +60,12 @@ export async function GET(req: Request) {
             timeout: 8000,
             headers: { 'User-Agent': 'IronSight/1.0', 'Accept': 'application/rss+xml, text/xml, */*' },
           });
-          if (!res.ok) return { ...country, events: [] };
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
           const text = await res.text();
           const doc = parseXML(text);
+          // A consent or "unusual traffic" page also answers 200, but it is not a feed.
+          if (doc.getElementsByTagName('channel').length === 0) throw new Error('not an RSS feed');
           const items = doc.getElementsByTagName('item');
           const events: CountryEvent[] = [];
           const now = Date.now();
@@ -103,8 +95,9 @@ export async function GET(req: Request) {
           }
 
           return { ...country, events };
-        } catch {
-          return { ...country, events: [] };
+        } catch (err) {
+          console.error(`Regional news error (${country.name}):`, err instanceof Error ? err.message : err);
+          return { ...country, events: null };
         }
       })
     );
@@ -115,16 +108,14 @@ export async function GET(req: Request) {
         results.push({
           name: c.name,
           flag: c.flag,
-          events: c.events,
-          level: getAlertLevel(c.events),
+          events: c.events ?? [],
+          level: regionalLevel(c.events),
         });
       }
     }
   }
 
-  // Sort: most active first
-  const levelOrder: Record<string, number> = { CRITICAL: 0, ALERT: 1, MONITORING: 2, CLEAR: 3 };
-  results.sort((a, b) => (levelOrder[a.level] ?? 3) - (levelOrder[b.level] ?? 3));
+  results.sort(byLevel);
 
   return NextResponse.json({
     alerts: results,

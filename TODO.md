@@ -19,9 +19,13 @@ Ideas and public sources only: koala73/worldmonitor is AGPL-3.0 and this repo is
 - [x] 2026-12-27 Third theater: config, no-siren-feed state, Spanish translation, speculative headlines ignored.
 - [x] 2026-12-27 Telegram channels, Google News queries, PortWatch, IODA and adsb.lol checked live. Canal Caribe dropped (silent since 2024).
 - [ ] high - Check the direct RSS feeds in `src/lib/conflicts/cuba.ts` (Havana Times, 14ymedio, CubaNet, Diario de Cuba, OnCuba, ACN, Guardian, BBC, NYT) on a normal connection; they were blocked where this was built. Spanish translation of Telegram posts was checked live 2026-12-27.
-- [ ] high - Ships: only 3, from news reports. Read the newest USNI Fleet Tracker for the Caribbean section, and refresh weekly while tension lasts.
+- [x] 2026-12-27 Ships: weekly USNI report read automatically for all theaters. Its Dec 21 issue has no Caribbean section, so Cuba stays at 3 ships from news reports until one appears.
+- [x] 2026-12-27 Build-up score, what-changed line, power status, FAA limits, embassy headlines.
+- [ ] 2027-01-10 - Check the build-up score against what happened. Its points and limits (`src/lib/buildup.ts`) are judgment calls.
+- [x] 2026-12-27 Patrick: Iran / Israel set to `ceasefire`. Set it back to `'war'` if US-Iran strikes resume.
+- [ ] Weekly theater review (is a war over? is a feed dead?): a loop in the nobler-os loop system, not a cloud routine. It reports; a person changes `status`.
 - [ ] If an attack is confirmed, set Cuba's `status` to `'war'` and review `PRE_CONFLICT_NOISE` and `ATTACK_WORDS` in `src/lib/headlines.ts`: it is tuned for before one.
-- [ ] low - `site/` theater page for Cuba (`site/cuba/`, sitemap, llms.txt), like the other two.
+- [x] 2026-12-27 `site/cuba/` page, sitemap, llms.txt.
 
 ## Satellite imagery layer (2026-12-21)
 
@@ -104,7 +108,7 @@ _None tracked yet - add items as `- [ ] task`, grouped by priority or theme. Mar
 ## Code mismatches found by the docs pass (2026-10-30) - [FEATURES.md](docs/FEATURES.md)
 - [x] 2026-11-06 footer lists only real feeds and real polling (15 s / 90 s / 10 min); alerts panel text too.
 - [x] 2026-11-06 Iran/Israel clock relabelled BJS (zone and flag were already China).
-- [ ] Header THREAT LEVEL is hard-coded "ELEVATED"
+- [x] 2026-12-10 Header THREAT LEVEL is computed (`src/lib/threat.ts`).
 
 ## Public API ideas (2026-11-01) - from github.com/public-apis/public-apis; check license + commercial terms before use
 - [ ] GDELT, USGS earthquake feed, NASA FIRMS fires: free, no key, fit the OSINT terminal.
