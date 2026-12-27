@@ -10,7 +10,6 @@ interface ConflictContextValue {
   key: ConflictKey;
   config: ConflictConfig;
   setConflict: (key: ConflictKey) => void;
-  toggle: () => void;
   ready: boolean; // becomes true once the persisted choice has been read
 }
 
@@ -40,19 +39,10 @@ export function ConflictProvider({ children }: { children: React.ReactNode }) {
     try { localStorage.setItem(STORAGE_KEY, next); } catch { /* ignore */ }
   }, []);
 
-  const toggle = useCallback(() => {
-    setKey(prev => {
-      const next: ConflictKey = prev === 'iran-israel' ? 'russia-ukraine' : 'iran-israel';
-      try { localStorage.setItem(STORAGE_KEY, next); } catch { /* ignore */ }
-      return next;
-    });
-  }, []);
-
   const value: ConflictContextValue = {
     key,
     config: CONFLICTS[key],
     setConflict,
-    toggle,
     ready,
   };
 

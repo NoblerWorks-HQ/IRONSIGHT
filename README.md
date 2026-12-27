@@ -31,10 +31,11 @@ If you want something like IRONSIGHT built for your domain, [get in touch](https
 
 Real-time OSINT command center for monitoring active conflicts. A single dashboard that aggregates open-source intelligence from news, Telegram, military tracking, financial markets, satellite thermal data, and live air-threat feeds.
 
-**Two theaters, one dashboard.** A toggle in the header flips the entire dashboard between:
+**Three theaters, one dashboard.** A toggle in the header flips the entire dashboard between:
 
 - **Iran / Israel** — the Middle East theater (default)
 - **Russia / Ukraine** — the Eastern Europe theater
+- **Cuba** — the Caribbean theater: the US military build-up around the island
 
 Every panel, map layer, and data feed re-points to the selected conflict. Your choice is remembered across reloads.
 
@@ -44,19 +45,19 @@ Built with Next.js, TypeScript, Tailwind CSS, and Leaflet. **No API keys require
 
 ## Features
 
-- **Conflict Toggle** — Switch the whole dashboard between the Iran/Israel and Russia/Ukraine theaters; selection persists in the browser
+- **Conflict Toggle** — Switch the whole dashboard between the Iran/Israel, Russia/Ukraine and Cuba theaters; selection persists in the browser
 - **Themes** - Seven accent presets (Mono default, Cyan, Amber, NVG, Red, Violet, Ice) and a light / dark mode on neutral black / white surfaces, from the header beside the theater toggle; alert red, ok green and warning amber keep their meaning in every theme
 - **Live Intel Feed** — Per-theater RSS news aggregation with relevance filtering and sports/entertainment noise removal
-- **Telegram OSINT** — Public Telegram channels scraped in real time with auto-translation (Hebrew/Arabic/Farsi and Ukrainian/Russian Cyrillic)
+- **Telegram OSINT** — Public Telegram channels scraped in real time with auto-translation (Hebrew/Arabic/Farsi, Ukrainian/Russian Cyrillic and Spanish)
 - **Theater Map** — Interactive Leaflet map with military aircraft, naval vessels, strike markers from news and Telegram, missile trajectory arcs, range rings and a distance-measurement tool, over land and borders drawn from bundled Natural Earth data (no tile server), with optional NASA daily satellite imagery
 - **Live Drone / Missile Tracker** *(Russia/Ukraine)* — Real-time Shahed drone, cruise/ballistic missile, and glide-bomb (KAB) tracks with heading, movement trails, and confidence, rendered on the map and listed in the alert panel
-- **Air-Raid Alert Status** — Israeli Home Front Command (Pikud HaOref) sirens for the Middle East, and Ukrainian oblast air-raid alerts for Eastern Europe, with audio notifications and on-map sirens/arcs
+- **Air-Raid Alert Status** — Israeli Home Front Command (Pikud HaOref) sirens for the Middle East, and Ukrainian oblast air-raid alerts for Eastern Europe, with audio notifications and on-map sirens/arcs. Cuba has no public siren feed, and the panel says so instead of "all clear"
 - **Conflict Monitor** - Categorized events (strike, defense, military, diplomatic, nuclear, drone, report) with per-theater location tagging
 - **Missile / Strike Tracker** — Weapon-type classification and severity scoring
 - **Regional Threat Monitor** — Per-country threat levels across the theater's neighbors
 - **Military Airspace** — Live military aircraft tracking via adsb.lol, region-filtered per theater
 - **Naval Tracker** - Curated list of vessels from public reports, not a live AIS feed; each shows the date of its report, or says the date is unknown
-- **Shipping Lanes** - Daily ship counts through Hormuz, Bab el-Mandeb and Suez, or Bosporus and Kerch, against the same week last year
+- **Shipping Lanes** - Daily ship counts through Hormuz, Bab el-Mandeb and Suez, Bosporus and Kerch, or the Yucatan Channel and Windward Passage, against the same week last year
 - **Internet Status** - Country-level internet outages, from active probing and BGP routing
 - **Threat Level** - A 0-100 activity score built from the live feeds, with a click-through breakdown; feeds that are down are left out, not counted as calm
 - **Defense & Markets** — Defense-contractor stocks, indices, VIX, gold, USD via Yahoo Finance
@@ -94,7 +95,7 @@ Full feature list and the API route table: [docs/FEATURES.md](docs/FEATURES.md).
 | Ubilling | Ukrainian oblast air-raid alerts | ubilling.net.ua | Free, no key |
 | Neptun | Ukraine real-time drone/missile/KAB tracks | neptun.in.ua | Free, no key |
 | Google News RSS | Keyword/location-scoped news aggregation | Google | Free, no key |
-| Google Translate | Hebrew/Arabic/Farsi + Ukrainian/Russian translation ([replaceable](#translation)) | Google (unofficial) | Free, no key |
+| Google Translate | Hebrew/Arabic/Farsi, Ukrainian/Russian and Spanish translation ([replaceable](#translation)) | Google (unofficial) | Free, no key |
 | Telegram | Public channel posts via preview pages | Telegram | Free, no key |
 
 ### Map
@@ -119,9 +120,15 @@ BBC Middle East, New York Times Middle East, Al Jazeera, Reuters World, CNN Midd
 BBC Europe, New York Times Europe, Al Jazeera, Reuters World, Fox News World, Wall Street Journal, Kyiv Independent, Ukrainska Pravda (EN), Kyiv Post, The New Voice of Ukraine (NV), Ukrinform, TASS, RT, The Moscow Times, Meduza (EN), Breaking Defense, Military Times, War on the Rocks, U.S. DoD, and war-scoped Google News searches.
 </details>
 
+<details>
+<summary><strong>Cuba theater</strong></summary>
+
+BBC Latin America, New York Times Americas, Al Jazeera, The Guardian (Cuba), Fox News World, Wall Street Journal, Havana Times, 14ymedio, CubaNet, Diario de Cuba, OnCuba, Cuban News Agency (state), USNI News, Breaking Defense, Military Times, War on the Rocks, U.S. DoD, and Cuba-scoped Google News searches.
+</details>
+
 ### Telegram Channels
 
-Public channels only, read from Telegram's public preview pages (`t.me/s/<channel>`). Posts older than 7 days are left out, and the panel shows how many channels are active or unreachable. Both sets were last checked in December 2026.
+Public channels only, read from Telegram's public preview pages (`t.me/s/<channel>`). Posts older than 7 days are left out, and the panel shows how many channels are active or unreachable. The Iran / Israel and Russia / Ukraine sets were last checked in December 2026; the Cuba set is new and still needs that check (TODO.md).
 
 <details>
 <summary><strong>Iran / Israel theater</strong></summary>
@@ -143,6 +150,12 @@ IDF Official, Rocket Alert, Abu Ali Express, OSINT Defender, Warfare Analysis, R
 **Independent Russian journalists / outlets:** Meduza, Astra, Mediazona, Agentstvo, Holod, Maxim Katz.
 
 **OSINT aggregators:** OSINT Defender, War Monitor, DeepState UA, Rybar.
+</details>
+
+<details>
+<summary><strong>Cuba theater</strong></summary>
+
+**State:** Cuban Presidency, Canal Caribe. **Other outlets:** OnCuba, Cuba Noticias 360, Directorio Cubano, CubaCute. **OSINT:** OSINT Defender.
 </details>
 
 ### Polling Intervals

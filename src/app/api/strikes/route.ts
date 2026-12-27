@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import { fetchWithTimeout, parseXML, getTextContent } from '@/lib/fetcher';
 import { getConflictFromRequest } from '@/lib/conflicts';
+import { stripPhrases } from '@/lib/headlines';
 import type { StrikeEvent } from '@/lib/types/api';
 
 export const dynamic = 'force-dynamic';
 
 // Strike tracker using Google News RSS
 export async function GET(req: Request) {
-  const { server } = getConflictFromRequest(req);
+  const { client, server } = getConflictFromRequest(req);
   const strikes: StrikeEvent[] = [];
 
   const queries = server.strikeQueries;
@@ -33,20 +34,21 @@ export async function GET(req: Request) {
         if (dashIdx > 0) title = title.substring(0, dashIdx);
 
         const t = title.toLowerCase();
+        const claim = stripPhrases(t, client.headlineNoise);
         let category = 'REPORT';
         let severity: 'low' | 'medium' | 'high' | 'critical' = 'low';
 
-        if (t.match(/intercept|iron dome|shoot down|arrow|david.s sling/)) {
+        if (claim.match(/intercept|iron dome|shoot down|arrow|david.s sling/)) {
           category = 'INTERCEPTION'; severity = 'high';
-        } else if (t.match(/missile|ballistic/)) {
+        } else if (claim.match(/missile|ballistic/)) {
           category = 'MISSILE'; severity = 'critical';
-        } else if (t.match(/drone|uav|shahed/)) {
+        } else if (claim.match(/drone|uav|shahed/)) {
           category = 'DRONE'; severity = 'high';
-        } else if (t.match(/airstrike|air strike|bombing|bomb/)) {
+        } else if (claim.match(/airstrike|air strike|bombing|bomb/)) {
           category = 'AIRSTRIKE'; severity = 'critical';
-        } else if (t.match(/rocket/)) {
+        } else if (claim.match(/rocket/)) {
           category = 'ROCKET'; severity = 'high';
-        } else if (t.match(/strike|attack/)) {
+        } else if (claim.match(/strike|attack/)) {
           category = 'STRIKE'; severity = 'medium';
         }
 

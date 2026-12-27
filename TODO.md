@@ -14,6 +14,14 @@ Ideas and public sources only: koala73/worldmonitor is AGPL-3.0 and this repo is
 - [ ] low - The non-US vessels (8 Iran / Israel, 11 Russia / Ukraine) still have no report date; add `reportedAt` + `sourceUrl` when a source is found.
 - [ ] low - GPS jamming layer (gpsjam.org) and Ukraine front line (DeepState): ask about reuse terms before building.
 
+## Cuba theater (2026-12-27)
+
+- [x] 2026-12-27 Third theater: config, no-siren-feed state, Spanish translation, speculative headlines ignored.
+- [ ] high - Check every Cuba RSS feed and Telegram channel against the live source; they were added from search results. Drop dead ones, look for CiberCuba, Marti Noticias and Cubadebate.
+- [ ] high - Ships: only 3, from news reports. Read the newest USNI Fleet Tracker for the Caribbean section, and refresh weekly while tension lasts.
+- [ ] If an attack is confirmed, review `PRE_CONFLICT_NOISE` in `src/lib/headlines.ts`: it is tuned for before one.
+- [ ] low - `site/` theater page for Cuba (`site/cuba/`, sitemap, llms.txt), like the other two.
+
 ## Satellite imagery layer (2026-12-21)
 
 - [x] 2026-12-21 🛰 SAT map layer: NASA GIBS daily true colour (VIIRS NOAA-21), off by default, saved choice, date control, black/404 days flagged (`src/lib/gibs.ts`).

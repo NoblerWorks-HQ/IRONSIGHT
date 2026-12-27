@@ -30,6 +30,7 @@ export default function ThreatLevel() {
 
   const { level, score, partial, signals } = assessThreat({
     alerts, strikes, drones, chokepoints, connectivity,
+    hasAlertFeed: config.client.hasAlertFeed,
     hasDroneTracker: config.client.hasDroneTracker,
   });
 
@@ -68,6 +69,7 @@ export default function ThreatLevel() {
         <p className="mt-2 text-[9px] leading-tight text-(--text-secondary)">
           An automatic activity score from the feeds on this page, not an official assessment or a safety warning.
           Feeds with no data are left out of the score.
+          {!config.client.hasAlertFeed && ' This theater has no public siren feed, so sirens are not scored.'}
         </p>
       </div>
     </>

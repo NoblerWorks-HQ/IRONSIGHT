@@ -53,7 +53,7 @@ export async function GET(req: Request) {
     const { ok, posts } = await getChannel(channel.name);
     if (!ok) unreachable.push(channel.label);
     return Promise.all(posts.filter(p => Date.parse(p.date) >= oldest).map(async post => {
-      const { text, ok: translated } = await translate(post.text);
+      const { text, ok: translated } = await translate(post.text, { foreign: !!channel.lang });
       return {
         channel: channel.name,
         channelLabel: channel.label,

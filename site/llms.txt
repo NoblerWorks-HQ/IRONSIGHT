@@ -1,6 +1,6 @@
 # IRONSIGHT
 
-> Free open-source OSINT dashboard for Iran/Israel and Russia/Ukraine: live news, Telegram, aircraft, naval tracking, missile alerts and markets. No API keys.
+> Free open-source OSINT dashboard for Iran/Israel, Russia/Ukraine and Cuba: live news, Telegram, aircraft, naval tracking, missile alerts and markets. No API keys.
 
 ## Pages
 

@@ -174,6 +174,7 @@ export const iranIsrael: ConflictConfig = {
 
     alertSystemName: 'Pikud HaOref',
     alertStatusTitle: 'ISRAEL ALERT STATUS',
+    hasAlertFeed: true,
     hasDroneTracker: false,
   },
 

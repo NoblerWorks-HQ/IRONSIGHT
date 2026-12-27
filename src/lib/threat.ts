@@ -30,6 +30,7 @@ export interface ThreatInputs {
   drones?: DroneData | null;
   chokepoints?: ChokepointData | null;
   connectivity?: ConnectivityData | null;
+  hasAlertFeed: boolean;
   hasDroneTracker: boolean;
 }
 
@@ -61,8 +62,9 @@ export function assessThreat(input: ThreatInputs, now: number = Date.now()): Thr
 
   // Sirens. Square root, because the first siren matters more than the tenth.
   // An alert open for over a day is a standing or stuck entry, not new activity.
+  // A theater without a siren feed has no such signal, rather than a permanent gap.
   const { alerts } = input;
-  add('Air-raid alerts', 30, alerts && alerts.sourceOk ? (() => {
+  if (input.hasAlertFeed) add('Air-raid alerts', 30, alerts && alerts.sourceOk ? (() => {
     const current = alerts.alerts.filter(a => {
       const t = Date.parse(a.time);
       return Number.isNaN(t) || now - t < 24 * HOUR;

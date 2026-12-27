@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server';
 import { fetchWithTimeout, parseXML, getTextContent } from '@/lib/fetcher';
 import { getConflictFromRequest } from '@/lib/conflicts';
+import { stripPhrases } from '@/lib/headlines';
 import type { ConflictEvent } from '@/types';
 
 export const dynamic = 'force-dynamic';
 
 // Two Google News queries: general conflict + specific strike locations
 export async function GET(req: Request) {
-  const { server } = getConflictFromRequest(req);
+  const { client, server } = getConflictFromRequest(req);
   const queries = server.conflictQueries;
 
   const allEvents: ConflictEvent[] = [];
@@ -39,13 +40,14 @@ export async function GET(req: Request) {
         seenTitles.add(key);
 
         const t = title.toLowerCase();
+        const claim = stripPhrases(t, client.headlineNoise);
         let type = 'REPORT';
-        if (t.match(/missile|strike|attack|bomb|airstrike|struck|hit|shell|rocket fire/)) type = 'STRIKE';
-        else if (t.match(/intercept|iron dome|defense|defend|shoot down/)) type = 'DEFENSE';
+        if (claim.match(/missile|strike|attack|bomb|airstrike|struck|hit|shell|rocket fire/)) type = 'STRIKE';
+        else if (claim.match(/intercept|iron dome|defense|defend|shoot down/)) type = 'DEFENSE';
         else if (t.match(/troop|deploy|military|soldier|force/)) type = 'MILITARY';
         else if (t.match(/sanction|diplomacy|negotiat|ceasefire|talk/)) type = 'DIPLOMATIC';
         else if (t.match(/nuclear|enrichment|iaea|uranium/)) type = 'NUCLEAR';
-        else if (t.match(/drone|uav|shahed/)) type = 'DRONE';
+        else if (claim.match(/drone|uav|shahed/)) type = 'DRONE';
 
         let location = server.defaultCountry;
         for (const rule of server.conflictLocations) {

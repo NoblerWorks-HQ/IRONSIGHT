@@ -186,6 +186,7 @@ export const russiaUkraine: ConflictConfig = {
 
     alertSystemName: 'Ukraine Air Alert',
     alertStatusTitle: 'UKRAINE ALERT STATUS',
+    hasAlertFeed: true,
     hasDroneTracker: true,
   },
 

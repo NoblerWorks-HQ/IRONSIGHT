@@ -5,7 +5,7 @@ import { translateHebrew, translateCities, CITY_TRANSLATIONS } from '@/lib/hebre
 import { translate } from '@/lib/translate';
 import { getConflictFromRequest } from '@/lib/conflicts';
 import { parseUkraineAlerts } from '@/lib/ukraineAlerts';
-import type { AlertEvent } from '@/lib/types/api';
+import type { AlertData, AlertEvent } from '@/lib/types/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,10 +17,20 @@ const stickyByConflict: Record<string, (AlertEvent & { lastSeen: number })[]> = 
 // Air-raid alerts. Provider depends on the active conflict:
 //  - tzevaadom: Israeli Home Front Command (Pikud HaOref) real-time alerts
 //  - ubilling:  Ukrainian oblast air-raid alerts via the free Ubilling API
+//  - none:      no public siren feed exists; answers noFeed, never a confirmed CLEAR
 // Empty array = no active alerts (which is good)
 export async function GET(req: Request) {
   const { key, client, server } = getConflictFromRequest(req);
   const sourceLabel = client.alertSystemName;
+
+  if (server.alertProvider === 'none') {
+    const body: AlertData = {
+      status: 'CLEAR', activeCount: 0, alerts: [],
+      lastChecked: new Date().toISOString(), sourceOk: false, noFeed: true,
+    };
+    return NextResponse.json(body);
+  }
+
   let stickyAlerts = stickyByConflict[key] || [];
 
   const { alerts, ok: sourceOk } =

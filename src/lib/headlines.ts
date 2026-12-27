@@ -1,0 +1,27 @@
+// Removes phrases that name an attack without reporting one, before a headline
+// is classified by keyword. Only the phrase goes, never the headline, so
+// "US strikes Havana as fears of an invasion grow" still counts as a strike.
+export function stripPhrases(text: string, noise?: RegExp): string {
+  return noise ? text.replace(noise, ' ') : text;
+}
+
+const ACT = String.raw`(?:(?:air\s?|drone\s|missile\s|military\s)?(?:strikes?|attacks?|action)|airstrikes?|bomb(?:s|ing|ings)?|missiles?|drones?|rockets?|invasions?|invad\w+|struck)`;
+// Words between "could" and "strike". Clause words end the phrase, so that
+// "warns of more after airstrike hits Havana" keeps its real airstrike.
+const GAP = String.raw`(?:(?!(?:after|as|following|amid|and|but|says?|by|when|while|since)\b)[\w'’.-]+\s+){0,5}?`;
+
+// For a theater where an attack is widely discussed but has not happened.
+export const PRE_CONFLICT_NOISE = new RegExp([
+  // History and set phrases
+  String.raw`missile\s+crisis`,
+  String.raw`crisis\s+de\s+los\s+misiles`,
+  String.raw`\bstrike\s+(?:groups?|force)\b`,
+  String.raw`(?:sept(?:ember|\.)?\s+11|9/11)(?:\s+terror\w*)?\s+attacks?`,
+  // Weather and the power grid "hit" places too
+  String.raw`\b(?:hurricane|storm|earthquake|quake|blackout|outage|collapse)s?(?:\s+[\w-]+)?\s+(?:hits?|strikes?|struck)\b`,
+  String.raw`\blaunch\w*\s+(?:[\w-]+\s+){0,3}(?:training|drills?|exercises?|missions?|investigations?|probes?|campaigns?)\b`,
+  // "may strike", "weighs an attack", "against taking military action"
+  String.raw`\b(?:may|might|could|would|potential|possible|imminent|looming|fear(?:s|ed)?|threat(?:s|en\w*)?|weigh\w*|consider\w*|plan(?:s|ned|ning)?|mull\w*|against|warn\w*|risks?|if|prepar\w+|rul(?:e|es|ing)\s+out|avert|avoid|prevent|oppos\w+)\s+${GAP}${ACT}\b`,
+  // "strike may be imminent", "invasion fears"
+  String.raw`\b${ACT}\s+(?:on\s+\w+\s+)?(?:(?:may|might|could|would)\s+(?:be\s+(?:imminent|near|coming|next|close)|come|happen)|(?:is|are|looks?|appears?)\s+imminent|looms?|fears?|threats?|plans?|warnings?|speculation)\b`,
+].join('|'), 'gi');

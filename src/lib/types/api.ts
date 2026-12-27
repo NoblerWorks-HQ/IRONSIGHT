@@ -117,6 +117,7 @@ export interface AlertData {
   alerts: AlertEvent[];
   lastChecked: string;
   sourceOk: boolean; // false = the provider did not answer, so CLEAR is not confirmed
+  noFeed?: boolean; // the theater has no siren feed at all
 }
 
 // --- /api/flights ---

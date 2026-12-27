@@ -93,8 +93,9 @@ export function createTranslator(
   }
 
   // `urgent` skips the queue: sirens must not wait behind Telegram posts.
-  return function translate(text: string, { urgent = false } = {}): Promise<Translation> {
-    if (!text || !needsTranslation(text)) return Promise.resolve({ text, ok: true });
+  // `foreign` marks text known to be foreign although its script is Latin (Spanish).
+  return function translate(text: string, { urgent = false, foreign = false } = {}): Promise<Translation> {
+    if (!text || !(foreign || needsTranslation(text))) return Promise.resolve({ text, ok: true });
     const known = cache.get(text);
     if (known) return Promise.resolve(known);
     if (now() < pausedUntil) return Promise.resolve({ text, ok: false });
@@ -146,7 +147,8 @@ const google: Send = async text => {
 
 export function translatorFromEnv(env: Record<string, string | undefined>) {
   if (env.TRANSLATE?.toLowerCase() === 'off') {
-    return (text: string): Promise<Translation> => Promise.resolve({ text, ok: !needsTranslation(text) });
+    return (text: string, { foreign = false }: { urgent?: boolean; foreign?: boolean } = {}): Promise<Translation> =>
+      Promise.resolve({ text, ok: !text || !(foreign || needsTranslation(text)) });
   }
   return env.LIBRETRANSLATE_URL
     ? createTranslator(libreTranslate(env.LIBRETRANSLATE_URL, env.LIBRETRANSLATE_API_KEY), { concurrency: 2 })

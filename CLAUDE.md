@@ -1,7 +1,7 @@
 # IRONSIGHT
 
 ## Overview
-Real-time OSINT command center for monitoring active conflicts - two theaters, Iran/Israel (Middle East) and Russia/Ukraine (`src/lib/conflicts/`). Aggregates open-source intelligence from 50+ sources across news, Telegram, military tracking, financial markets, and more into a single dashboard.
+Real-time OSINT command center for monitoring active conflicts - three theaters, Iran/Israel (Middle East), Russia/Ukraine and Cuba (`src/lib/conflicts/`). Aggregates open-source intelligence from 50+ sources across news, Telegram, military tracking, financial markets, and more into a single dashboard.
 
 ## Environment
 - **Status**: Open Source / Development
