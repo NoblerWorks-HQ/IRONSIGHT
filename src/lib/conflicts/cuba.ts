@@ -145,8 +145,8 @@ export const cuba: ConflictConfig = {
 
   server: {
     strikeQueries: [
-      'Cuba+airstrike+OR+"military+strike"+OR+missile+OR+drone+-"missile+crisis"',
-      'Havana+OR+Guantanamo+attack+OR+explosion+OR+strike+OR+intercept+military',
+      'Cuba+airstrike+OR+"military+strike"+OR+missile+OR+drone+-"missile+crisis"+when:7d',
+      'Havana+OR+Guantanamo+attack+OR+explosion+OR+strike+OR+intercept+military+when:7d',
     ],
     countryAttribution: [
       { match: ['guantanamo bay', 'guantánamo bay', 'florida', 'miami', 'key west'], country: 'United States' },
@@ -156,8 +156,8 @@ export const cuba: ConflictConfig = {
     defaultCountry: 'Caribbean',
 
     conflictQueries: [
-      'Cuba United States military tension warship OR troops OR strike OR blockade',
-      'Cuba Havana OR Guantanamo OR "Southern Command" OR "Key West" military OR evacuation OR airspace OR explosion',
+      'Cuba United States military tension warship OR troops OR strike OR blockade when:7d',
+      'Cuba Havana OR Guantanamo OR "Southern Command" OR "Key West" military OR evacuation OR airspace OR explosion when:7d',
     ],
     conflictLocations: [
       { match: ['guantanamo bay', 'guantánamo bay', 'guantanamo naval'], location: 'Guantanamo Bay (US base)' },
@@ -176,18 +176,19 @@ export const cuba: ConflictConfig = {
       { match: ['caribbean'], location: 'Caribbean' },
     ],
 
-    // Each query is tied to Cuba, so unrelated local news does not raise a country.
+    // Each query is tied to Cuba and the past week, so unrelated local news or an
+    // old story does not raise a country.
     countryQueries: [
-      { country: 'Cuba', flag: '🇨🇺', query: 'Cuba+(military+OR+defenses+OR+mobilization+OR+blackout+OR+explosion)' },
-      { country: 'United States', flag: '🇺🇸', query: 'Cuba+(Pentagon+OR+"Southern+Command"+OR+Florida+OR+warship+OR+tanker+aircraft)' },
-      { country: 'Venezuela', flag: '🇻🇪', query: 'Venezuela+Cuba+(military+OR+oil+OR+troops)' },
-      { country: 'Mexico', flag: '🇲🇽', query: 'Mexico+Cuba+(oil+OR+military+OR+embassy+OR+evacuation)' },
-      { country: 'Bahamas', flag: '🇧🇸', query: 'Bahamas+Cuba+(military+OR+airspace+OR+migrants+OR+warship)' },
-      { country: 'Jamaica', flag: '🇯🇲', query: 'Jamaica+Cuba+(military+OR+airspace+OR+evacuation+OR+embassy)' },
-      { country: 'Haiti', flag: '🇭🇹', query: 'Haiti+Cuba+(military+OR+migrants+OR+"Windward+Passage")' },
-      { country: 'Dominican Republic', flag: '🇩🇴', query: '"Dominican+Republic"+Cuba+(military+OR+airspace+OR+evacuation+OR+embassy)' },
-      { country: 'Trinidad and Tobago', flag: '🇹🇹', query: 'Trinidad+Cuba+(embassy+OR+diplomats+OR+military+OR+evacuation)' },
-      { country: 'Russia', flag: '🇷🇺', query: 'Russia+Cuba+(warship+OR+drones+OR+military+OR+submarine)' },
+      { country: 'Cuba', flag: '🇨🇺', query: 'Cuba+(military+OR+defenses+OR+mobilization+OR+blackout+OR+explosion)+when:7d' },
+      { country: 'United States', flag: '🇺🇸', query: 'Cuba+(Pentagon+OR+"Southern+Command"+OR+Florida+OR+warship+OR+tanker+aircraft)+when:7d' },
+      { country: 'Venezuela', flag: '🇻🇪', query: 'Venezuela+Cuba+(military+OR+oil+OR+troops)+when:7d' },
+      { country: 'Mexico', flag: '🇲🇽', query: 'Mexico+Cuba+(oil+OR+military+OR+embassy+OR+evacuation)+when:7d' },
+      { country: 'Bahamas', flag: '🇧🇸', query: 'Bahamas+Cuba+(military+OR+airspace+OR+migrants+OR+warship)+when:7d' },
+      { country: 'Jamaica', flag: '🇯🇲', query: 'Jamaica+Cuba+(military+OR+airspace+OR+evacuation+OR+embassy)+when:7d' },
+      { country: 'Haiti', flag: '🇭🇹', query: 'Haiti+Cuba+(military+OR+migrants+OR+"Windward+Passage")+when:7d' },
+      { country: 'Dominican Republic', flag: '🇩🇴', query: '"Dominican+Republic"+Cuba+(military+OR+airspace+OR+evacuation+OR+embassy)+when:7d' },
+      { country: 'Trinidad and Tobago', flag: '🇹🇹', query: 'Trinidad+Cuba+(embassy+OR+diplomats+OR+military+OR+evacuation)+when:7d' },
+      { country: 'Russia', flag: '🇷🇺', query: 'Russia+Cuba+(warship+OR+drones+OR+military+OR+submarine)+when:7d' },
     ],
 
     // "Cuban" alone also finds Mark Cuban.
@@ -227,13 +228,18 @@ export const cuba: ConflictConfig = {
     ],
     newsRelevanceKeywords: /\bcuba\b|(?<!mark )\bcubans?\b|havana|guant[aá]namo|d[ií]az-?canel|southern command|southcom|caribbean|florida straits|windward passage/i,
 
+    // Checked live 2026-12-27: every channel posted within the past 4 days.
     telegramChannels: [
-      { name: 'PresidenciaCuba', label: 'Cuban Presidency (state)', color: '#c8102e', lang: 'es' },
-      { name: 'CanalCaribeCuba', label: 'Canal Caribe (state)', color: '#cc5544', lang: 'es' },
+      { name: 'cibercuba', label: 'CiberCuba', color: '#0077cc', lang: 'es' },
+      { name: 'DirectorioCubano', label: 'Directorio Cubano', color: '#e67e22', lang: 'es' },
+      { name: 'cubacute', label: 'Cuba Bajo Lupa', color: '#8e44ad', lang: 'es' },
+      { name: 'periodicocubano', label: 'Periódico Cubano', color: '#2a7fff', lang: 'es' },
       { name: 'oncubanews', label: 'OnCuba', color: '#16a085', lang: 'es' },
       { name: 'CubaNoticias_360', label: 'Cuba Noticias 360', color: '#2e8bc0', lang: 'es' },
-      { name: 'DirectorioCubano', label: 'Directorio Cubano', color: '#e67e22', lang: 'es' },
-      { name: 'cubacute', label: 'CubaCute', color: '#8e44ad', lang: 'es' },
+      { name: 'MartiNoticiasOficial', label: 'Martí Noticias (US-funded)', color: '#44aacc', lang: 'es' },
+      { name: 'PresidenciaCuba', label: 'Cuban Presidency (state)', color: '#c8102e', lang: 'es' },
+      { name: 'cubadebate', label: 'Cubadebate (state)', color: '#cc5544', lang: 'es' },
+      { name: 'PeriodicoGranma', label: 'Granma (state)', color: '#aa4444', lang: 'es' },
       { name: 'OSINTdefender', label: 'OSINT Defender', color: '#00aaff' },
     ],
 

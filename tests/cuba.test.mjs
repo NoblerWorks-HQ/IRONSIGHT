@@ -22,6 +22,14 @@ test('talk of an attack is not read as an attack', () => {
     'Carrier strike group passes Havana',
     'Nationwide blackout hits Havana',
     'Pentagon plans for potential drone strike near Havana',
+    // Real headlines, November and December 2026
+    'Congressional Opposition To A Cuba Strike Is Growing. Attacking Havana Becomes More Complicated After January 3.',
+    'Drones from Iran and Russia in Cuba: what the Washington Post says',
+    'Cuba Thought To Have Acquired Drones From Iran And Russia, Says Washington Post',
+    'Is the United States going to attack Cuba? Pentagon planning is underway, but no operation is ordered',
+    'Trial of accused USS Cole attack mastermind opens at Guantanamo',
+    'Pentagon Is Reportedly Developing Military Strike Options Against Cuba as Trump Ramps Up Pressure on Havana',
+    'Cuba Is Bracing for Possible U.S. Strike With Air-Raid Sirens and School Drills',
   ]) {
     assert.doesNotMatch(claim(title), ATTACK, title);
     assert.equal(pin(title), null, title);

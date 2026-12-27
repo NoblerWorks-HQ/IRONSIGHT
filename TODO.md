@@ -17,7 +17,8 @@ Ideas and public sources only: koala73/worldmonitor is AGPL-3.0 and this repo is
 ## Cuba theater (2026-12-27)
 
 - [x] 2026-12-27 Third theater: config, no-siren-feed state, Spanish translation, speculative headlines ignored.
-- [ ] high - Check every Cuba RSS feed and Telegram channel against the live source; they were added from search results. Drop dead ones, look for CiberCuba, Marti Noticias and Cubadebate.
+- [x] 2026-12-27 Telegram channels, Google News queries, PortWatch, IODA and adsb.lol checked live. Canal Caribe dropped (silent since 2024).
+- [ ] high - Check the direct RSS feeds in `src/lib/conflicts/cuba.ts` (Havana Times, 14ymedio, CubaNet, Diario de Cuba, OnCuba, ACN, Guardian, BBC, NYT) and Spanish translation on a normal connection; both were blocked where this was built.
 - [ ] high - Ships: only 3, from news reports. Read the newest USNI Fleet Tracker for the Caribbean section, and refresh weekly while tension lasts.
 - [ ] If an attack is confirmed, review `PRE_CONFLICT_NOISE` in `src/lib/headlines.ts`: it is tuned for before one.
 - [ ] low - `site/` theater page for Cuba (`site/cuba/`, sitemap, llms.txt), like the other two.

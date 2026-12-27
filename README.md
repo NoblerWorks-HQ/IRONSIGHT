@@ -128,7 +128,7 @@ BBC Latin America, New York Times Americas, Al Jazeera, The Guardian (Cuba), Fox
 
 ### Telegram Channels
 
-Public channels only, read from Telegram's public preview pages (`t.me/s/<channel>`). Posts older than 7 days are left out, and the panel shows how many channels are active or unreachable. The Iran / Israel and Russia / Ukraine sets were last checked in December 2026; the Cuba set is new and still needs that check (TODO.md).
+Public channels only, read from Telegram's public preview pages (`t.me/s/<channel>`). Posts older than 7 days are left out, and the panel shows how many channels are active or unreachable. All three sets were last checked in December 2026.
 
 <details>
 <summary><strong>Iran / Israel theater</strong></summary>
@@ -155,7 +155,7 @@ IDF Official, Rocket Alert, Abu Ali Express, OSINT Defender, Warfare Analysis, R
 <details>
 <summary><strong>Cuba theater</strong></summary>
 
-**State:** Cuban Presidency, Canal Caribe. **Other outlets:** OnCuba, Cuba Noticias 360, Directorio Cubano, CubaCute. **OSINT:** OSINT Defender.
+**State:** Cuban Presidency, Cubadebate, Granma. **Other outlets:** CiberCuba, Directorio Cubano, Cuba Bajo Lupa, Periódico Cubano, OnCuba, Cuba Noticias 360, Martí Noticias (US-funded). **OSINT:** OSINT Defender.
 </details>
 
 ### Polling Intervals

@@ -17,11 +17,17 @@ export const PRE_CONFLICT_NOISE = new RegExp([
   String.raw`crisis\s+de\s+los\s+misiles`,
   String.raw`\bstrike\s+(?:groups?|force)\b`,
   String.raw`(?:sept(?:ember|\.)?\s+11|9/11)(?:\s+terror\w*)?\s+attacks?`,
+  String.raw`\buss\s+cole\s+(?:attacks?|bombing)`,
+  String.raw`\bair[\s-]?raid\s+(?:sirens?\s+)?(?:and\s+)?(?:[\w-]+\s+)?drills?\b`,
+  // Owning weapons is not using them
+  String.raw`\b(?:acquir\w+|obtain\w*|b(?:uy|uys|ought)|purchas\w+)\s+${GAP}(?:attack\s+)?(?:drones?|missiles?|rockets?)\b`,
+  String.raw`\b(?:drones?|missiles?|rockets?)\s+from\s+(?:iran|russia|china)\b`,
   // Weather and the power grid "hit" places too
   String.raw`\b(?:hurricane|storm|earthquake|quake|blackout|outage|collapse)s?(?:\s+[\w-]+)?\s+(?:hits?|strikes?|struck)\b`,
   String.raw`\blaunch\w*\s+(?:[\w-]+\s+){0,3}(?:training|drills?|exercises?|missions?|investigations?|probes?|campaigns?)\b`,
   // "may strike", "weighs an attack", "against taking military action"
-  String.raw`\b(?:may|might|could|would|potential|possible|imminent|looming|fear(?:s|ed)?|threat(?:s|en\w*)?|weigh\w*|consider\w*|plan(?:s|ned|ning)?|mull\w*|against|warn\w*|risks?|if|prepar\w+|rul(?:e|es|ing)\s+out|avert|avoid|prevent|oppos\w+)\s+${GAP}${ACT}\b`,
+  String.raw`\b(?:may|might|could|would|potential|possible|imminent|looming|fear(?:s|ed)?|threat(?:s|en\w*)?|weigh\w*|consider\w*|plan(?:s|ned|ning)?|mull\w*|against|warn\w*|risks?|if|prepar\w+|rul(?:e|es|ing)\s+out|avert|avoid|prevent|oppos\w+|going\s+to)\s+${GAP}${ACT}\b`,
   // "strike may be imminent", "invasion fears"
-  String.raw`\b${ACT}\s+(?:on\s+\w+\s+)?(?:(?:may|might|could|would)\s+(?:be\s+(?:imminent|near|coming|next|close)|come|happen)|(?:is|are|looks?|appears?)\s+imminent|looms?|fears?|threats?|plans?|warnings?|speculation)\b`,
+  String.raw`\b${ACT}\s+(?:on\s+\w+\s+)?(?:(?:may|might|could|would)\s+(?:be\s+(?:imminent|near|coming|next|close)|come|happen)|(?:is|are|looks?|appears?)\s+imminent|looms?|fears?|threats?|plans?|warnings?|speculation|options?)\b`,
+  String.raw`\battacking\s+[\w-]+\s+(?:becomes?|would|could|is)\b`,
 ].join('|'), 'gi');
