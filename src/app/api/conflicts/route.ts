@@ -42,7 +42,7 @@ export async function GET(req: Request) {
         const t = title.toLowerCase();
         const claim = stripPhrases(t, client.headlineNoise);
         let type = 'REPORT';
-        if (claim.match(/missile|strike|attack|bomb|airstrike|struck|hit|shell|rocket fire/)) type = 'STRIKE';
+        if (claim.match(/missile|strike|attack|bomb|airstrike|struck|hit|shell|rocket fire/) || client.attackWords?.test(claim)) type = 'STRIKE';
         else if (claim.match(/intercept|iron dome|defense|defend|shoot down/)) type = 'DEFENSE';
         else if (t.match(/troop|deploy|military|soldier|force/)) type = 'MILITARY';
         else if (t.match(/sanction|diplomacy|negotiat|ceasefire|talk/)) type = 'DIPLOMATIC';

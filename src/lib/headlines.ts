@@ -26,8 +26,12 @@ export const PRE_CONFLICT_NOISE = new RegExp([
   String.raw`\b(?:hurricane|storm|earthquake|quake|blackout|outage|collapse)s?(?:\s+[\w-]+)?\s+(?:hits?|strikes?|struck)\b`,
   String.raw`\blaunch\w*\s+(?:[\w-]+\s+){0,3}(?:training|drills?|exercises?|missions?|investigations?|probes?|campaigns?)\b`,
   // "may strike", "weighs an attack", "against taking military action"
-  String.raw`\b(?:may|might|could|would|potential|possible|imminent|looming|fear(?:s|ed)?|threat(?:s|en\w*)?|weigh\w*|consider\w*|plan(?:s|ned|ning)?|mull\w*|against|warn\w*|risks?|if|prepar\w+|rul(?:e|es|ing)\s+out|avert|avoid|prevent|oppos\w+|going\s+to)\s+${GAP}${ACT}\b`,
+  String.raw`\b(?:may|might|could|would|potential|possible|imminent|looming|fear(?:s|ed)?|threat(?:s|en\w*)?|weigh\w*|consider\w*|plan(?:s|ned|ning)?|mull\w*|against|warn\w*|risks?|if|prepar\w+|rul(?:e|es|ing)\s+out|avert|avoid|prevent|oppos\w+|going\s+to|(?:event|case|possibility|prospect|scenario)\s+of|hypothetical)\s+${GAP}${ACT}\b`,
   // "strike may be imminent", "invasion fears"
   String.raw`\b${ACT}\s+(?:on\s+\w+\s+)?(?:(?:may|might|could|would)\s+(?:be\s+(?:imminent|near|coming|next|close)|come|happen)|(?:is|are|looks?|appears?)\s+imminent|looms?|fears?|threats?|plans?|warnings?|speculation|options?)\b`,
   String.raw`\battacking\s+[\w-]+\s+(?:becomes?|would|could|is)\b`,
 ].join('|'), 'gi');
+
+// Whole words that report an attack, for the map pins of the same theater. The
+// map's default list also matches "fire", "target" and the "hit" in "white".
+export const ATTACK_WORDS = /\b(?:(?:air)?strikes?|struck|attack(?:s|ed)?|bomb(?:s|ed|ing|ings|ardment)?|explosions?|blasts?|shelling|shot\s+down|intercept(?:s|ed)?|(?:missiles?|rockets?|drones?)\s+(?:hits?|land(?:s|ed)?|fired|launched))\b/i;

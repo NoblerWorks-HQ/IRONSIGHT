@@ -148,6 +148,9 @@ export interface ClientConfig {
 
   // Phrases to ignore when classifying headlines by keyword (lib/headlines.ts)
   headlineNoise?: RegExp;
+  // Words that mark a headline as a strike, and that a report must contain to be
+  // pinned on the map (default: a loose list)
+  attackWords?: RegExp;
 
   // Real-time drone/threat tracker layer on the map (only some theaters have a source)
   hasDroneTracker: boolean;

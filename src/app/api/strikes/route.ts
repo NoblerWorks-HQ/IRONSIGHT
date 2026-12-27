@@ -48,7 +48,7 @@ export async function GET(req: Request) {
           category = 'AIRSTRIKE'; severity = 'critical';
         } else if (claim.match(/rocket/)) {
           category = 'ROCKET'; severity = 'high';
-        } else if (claim.match(/strike|attack/)) {
+        } else if (claim.match(/strike|attack/) || client.attackWords?.test(claim)) {
           category = 'STRIKE'; severity = 'medium';
         }
 

@@ -7,9 +7,9 @@ import { stripPhrases } from '../src/lib/headlines.ts';
 import { translatorFromEnv, createTranslator } from '../src/lib/translate.ts';
 
 const { client, server } = cuba;
-const ATTACK = /missile|strike|struck|attack|bomb|drone|invasion|military action/i;
+const ATTACK = /missile|strike|struck|attack|bomb|drone|explosion|invasion|military action/i;
 const claim = title => stripPhrases(title, client.headlineNoise);
-const pin = title => geocodeStrike(claim(title), '', client.strikeTargets, client.strikeLocations)?.place ?? null;
+const pin = title => geocodeStrike(claim(title), '', client.strikeTargets, client.strikeLocations, client.attackWords)?.place ?? null;
 
 test('talk of an attack is not read as an attack', () => {
   for (const title of [
@@ -36,6 +36,15 @@ test('talk of an attack is not read as an attack', () => {
   }
 });
 
+test('everyday news is not pinned as a strike', () => {
+  for (const title of [
+    'I have found myself talking to my mother about what to do in the event of a military attack against Havana',
+    'House fire in Havana leaves family homeless',
+    'White beaches of Varadero target tourists again',
+    'New ferry launched in Mariel',
+  ]) assert.equal(pin(title), null, title);
+});
+
 test('a reported attack still counts, also beside speculation', () => {
   for (const [title, place] of [
     ['US airstrikes hit Havana', 'Havana'],
@@ -45,6 +54,9 @@ test('a reported attack still counts, also beside speculation', () => {
     ['US strikes may have killed 20 in Matanzas', 'Matanzas'],
     ['Rocket attack on Guantanamo Bay', 'Guantanamo Bay (US base)'],
     ['Drone attack in Guantánamo', 'Guantánamo'],
+    ['Explosions heard across Havana', 'Havana'],
+    ['Missiles hit Bejucal', 'Bejucal'],
+    ['Drone shot down over Key West', 'Key West'],
   ]) {
     assert.match(claim(title), ATTACK, title);
     assert.equal(pin(title), place, title);

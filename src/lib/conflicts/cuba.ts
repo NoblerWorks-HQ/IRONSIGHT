@@ -1,4 +1,4 @@
-import { PRE_CONFLICT_NOISE } from '../headlines.ts';
+import { ATTACK_WORDS, PRE_CONFLICT_NOISE } from '../headlines.ts';
 import type { ConflictConfig } from './types';
 
 // Cuba / Caribbean theater: the US military build-up around Cuba (December 2026).
@@ -141,6 +141,7 @@ export const cuba: ConflictConfig = {
     hasAlertFeed: false,
     hasDroneTracker: false,
     headlineNoise: PRE_CONFLICT_NOISE,
+    attackWords: ATTACK_WORDS,
   },
 
   server: {

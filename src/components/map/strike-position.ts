@@ -6,6 +6,7 @@ export function geocodeStrike(
   location: string,
   targets: [string, string][],
   strikeLocations: Record<string, [number, number]>,
+  attackWords?: RegExp, // stricter test used instead of the default word list
 ): { coords: [number, number]; place: string } | null {
   const text = `${description} ${location}`.toLowerCase();
 
@@ -13,7 +14,7 @@ export function geocodeStrike(
   const strikeWords = ['strike', 'struck', 'hit', 'attack', 'bomb', 'missile', 'rocket',
     'drone', 'target', 'destroy', 'intercept', 'fire', 'launch', 'blast', 'explosion',
     'damage', 'killed', 'wounded', 'casualties', 'impact'];
-  if (!strikeWords.some(w => text.includes(w))) return null;
+  if (!(attackWords ? attackWords.test(text) : strikeWords.some(w => text.includes(w)))) return null;
 
   for (const [key, place] of targets) {
     if (text.includes(key) && strikeLocations[key]) {
