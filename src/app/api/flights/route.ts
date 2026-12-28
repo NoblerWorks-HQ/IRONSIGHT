@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { fetchWithTimeout } from '@/lib/fetcher';
 import { getConflictFromRequest } from '@/lib/conflicts';
+import { FLIGHT_SOURCE_UNAVAILABLE, flightSourceHealth, hasAircraftList } from '@/lib/flights';
 import type { FlightData } from '@/lib/types/api';
 
 export const dynamic = 'force-dynamic';
@@ -26,9 +27,16 @@ export async function GET(req: Request) {
       }).then(r => { if (!r.ok) throw new Error(`adsb.lol HTTP ${r.status}`); return r.json(); }),
     ]);
 
-    const sourceOk = [milResult, regionResult].every(r => r.status === 'fulfilled' && Array.isArray(r.value.ac));
-    const milData = milResult.status === 'fulfilled' ? milResult.value : { ac: [] };
-    const regionData = regionResult.status === 'fulfilled' ? regionResult.value : { ac: [] };
+    const milOk = milResult.status === 'fulfilled' && hasAircraftList(milResult.value);
+    const regionOk = regionResult.status === 'fulfilled' && hasAircraftList(regionResult.value);
+    const health = flightSourceHealth(milOk, regionOk);
+    if (health === 'unavailable') {
+      console.error('Flights fetch error: adsb.lol unavailable', milResult.status === 'rejected' ? milResult.reason : 'invalid mil payload', regionResult.status === 'rejected' ? regionResult.reason : 'invalid regional payload');
+      return NextResponse.json(FLIGHT_SOURCE_UNAVAILABLE, { status: 502 });
+    }
+    const sourceOk = health === 'ok';
+    const milData = milOk ? milResult.value : { ac: [] };
+    const regionData = regionOk ? regionResult.value : { ac: [] };
 
     // Filter mil feed to the active conflict's region
     const milAircraft = (milData.ac || []).filter((a: AircraftState) =>
@@ -117,10 +125,7 @@ export async function GET(req: Request) {
     });
   } catch (err) {
     console.error('Flights fetch error:', err);
-    return NextResponse.json({
-      total: 0, military: 0, flights: [], sourceOk: false,
-      source: 'adsb.lol', updated: new Date().toISOString(),
-    }, { status: 200 });
+    return NextResponse.json(FLIGHT_SOURCE_UNAVAILABLE, { status: 502 });
   }
 }
 
