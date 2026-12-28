@@ -2,16 +2,21 @@ import { ATTACK_WORDS, PRE_CONFLICT_NOISE } from '../headlines.ts';
 import type { ConflictConfig } from './types';
 
 // Cuba / Caribbean theater: the US military build-up around Cuba (December 2026).
-// Added before any confirmed attack, so three things differ from the other theaters:
+// Added before any confirmed attack; set to 'war' after the US strikes on Havana
+// on the night of 2026-12-27/28. The build-up score stays (buildUp), as further
+// strikes were threatened. Three things differ from the other theaters:
 //  - no public siren feed exists for Cuba: the alert panel says so and never "all clear";
 //  - headlines about a possible strike must not count as strikes (headlineNoise);
+//    kept after the first strikes: talk of more ("may strike again") is common,
+//    and only the phrase is removed, so a reported strike still counts;
 //  - most local sources are in Spanish (lang: 'es'), which needs an explicit flag
 //    because the translator only recognises non-Latin scripts by itself.
 
 export const cuba: ConflictConfig = {
   key: 'cuba',
   label: 'CUBA',
-  status: 'watch',
+  status: 'war',
+  buildUp: true,
   theater: 'OSINT COMMAND CENTER // UNCLASSIFIED',
 
   client: {

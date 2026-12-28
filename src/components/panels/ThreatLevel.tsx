@@ -61,7 +61,7 @@ export default function ThreatLevel() {
   const diplomacy = useLatestFeed<DiplomacyData>('/api/diplomacy', 30 * MINUTE);
   const airspace = useLatestFeed<AirspaceData>('/api/airspace', 30 * MINUTE);
   const peaks = useAircraftPeaks(config.key, flights);
-  const buildUp = config.status === 'watch' ? assessBuildUp({ flights, peaks, naval, diplomacy, airspace }) : null;
+  const buildUp = config.status === 'watch' || config.buildUp ? assessBuildUp({ flights, peaks, naval, diplomacy, airspace }) : null;
 
   return (
     <>

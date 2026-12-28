@@ -2,6 +2,10 @@
 
 Notable user-visible changes. Newest first.
 
+## 2026-12-28
+
+- **Cuba is now an active theater, not WATCH**, after the US strikes on Havana overnight. Its build-up score stays beside the threat level, since further strikes were threatened. Attack headlines leave the What Changed line, as in the other wars; talk of a strike ("may strike again") still does not count as a strike.
+
 ## 2026-12-27
 
 - **New theater: Cuba, marked WATCH.** It is a build-up, not an active war, so it carries an amber WATCH tag and its threat breakdown says a low score does not mean calm. A third THEATER button covers the US military build-up around Cuba: news and Telegram (Spanish translated), military aircraft from Florida to Puerto Rico, ships that reports place near the island, traffic through the Yucatan Channel and Windward Passage, Cuba's internet status, satellite heat and prediction markets.

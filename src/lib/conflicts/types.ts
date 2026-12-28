@@ -230,6 +230,9 @@ export interface ConflictConfig {
   // attack: the UI marks it, so it is not read as a war (or a low score as calm).
   // 'ceasefire' = the fighting has stopped by agreement but could resume.
   status: 'war' | 'ceasefire' | 'watch';
+  // Show the BUILD-UP tile even when status is not 'watch': for a war that began
+  // with limited strikes, where a further build-up is still the signal to follow.
+  buildUp?: boolean;
   // Longer theater description shown in the header subtitle
   theater: string;
   client: ClientConfig;

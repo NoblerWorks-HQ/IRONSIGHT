@@ -67,8 +67,9 @@ test('a theater without the option classifies headlines unchanged', () => {
   assert.equal(stripPhrases('US could strike', undefined), 'US could strike');
 });
 
-test('Cuba is a watch theater, not a war', () => {
-  assert.equal(cuba.status, 'watch');
+test('Cuba is a war since the 2026-12-28 strikes, and keeps its build-up score', () => {
+  assert.equal(cuba.status, 'war');
+  assert.equal(cuba.buildUp, true);
 });
 
 test('there is no siren feed, and the config says so on both sides', () => {

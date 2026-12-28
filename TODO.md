@@ -24,7 +24,8 @@ Ideas and public sources only: koala73/worldmonitor is AGPL-3.0 and this repo is
 - [ ] 2027-01-10 - Check the build-up score against what happened. Its points and limits (`src/lib/buildup.ts`) are judgment calls.
 - [x] 2026-12-27 Patrick: Iran / Israel set to `ceasefire`. Set it back to `'war'` if US-Iran strikes resume.
 - [ ] Weekly theater review (is a war over? is a feed dead?): a loop in the nobler-os loop system, not a cloud routine. It reports; a person changes `status`.
-- [ ] If an attack is confirmed, set Cuba's `status` to `'war'` and review `PRE_CONFLICT_NOISE` and `ATTACK_WORDS` in `src/lib/headlines.ts`: it is tuned for before one.
+- [x] 2026-12-28 Patrick: Cuba set to `'war'` after the US strikes on Havana; build-up score kept (`buildUp: true`); `PRE_CONFLICT_NOISE` kept (strip-phrase only).
+- [ ] 2027-01-04 Read a week of Cuba strike pins and headlines: does `PRE_CONFLICT_NOISE` drop real follow-up strikes? Loosen it in `src/lib/headlines.ts` if so.
 - [x] 2026-12-27 `site/cuba/` page, sitemap, llms.txt.
 
 ## Satellite imagery layer (2026-12-21)

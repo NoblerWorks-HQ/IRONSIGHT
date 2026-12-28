@@ -31,11 +31,11 @@ If you want something like IRONSIGHT built for your domain, [get in touch](https
 
 Real-time OSINT command center for monitoring active conflicts. A single dashboard that aggregates open-source intelligence from news, Telegram, military tracking, financial markets, satellite thermal data, and live air-threat feeds.
 
-**A war, a ceasefire and a watch theater, one dashboard.** A toggle in the header flips the entire dashboard between:
+**Two wars and a ceasefire, one dashboard.** A toggle in the header flips the entire dashboard between:
 
 - **Iran / Israel** *(ceasefire)* — the Middle East theater (default). Marked CEASEFIRE after the US-Iran ceasefire; strikes in the wider region continue
 - **Russia / Ukraine** — the Eastern Europe theater
-- **Cuba** *(watch)* — the Caribbean theater: the US military build-up around the island. Marked WATCH because it is a build-up, not an active war
+- **Cuba** — the Caribbean theater: the US military build-up around the island and, since the US strikes on Havana on 2026-12-28, the conflict. It keeps its build-up score, as further strikes were threatened
 
 Every panel, map layer, and data feed re-points to the selected conflict. Your choice is remembered across reloads.
 
@@ -60,7 +60,7 @@ Built with Next.js, TypeScript, Tailwind CSS, and Leaflet. **No API keys require
 - **Shipping Lanes** - Daily ship counts through Hormuz, Bab el-Mandeb and Suez, Bosporus and Kerch, or the Yucatan Channel and Windward Passage, against the same week last year
 - **Internet Status** - Country-level internet outages, from active probing and BGP routing
 - **What Changed** - One line under the header: ships arriving or leaving, embassy pull-outs, internet changes and, for Cuba, attack headlines, power shortfall and new US airspace limits
-- **Build-Up Score** *(Cuba)* - LOW to VERY HIGH, from US ships reported near, embassy pull-outs, new US airspace limits, and support aircraft against their usual number (learned in your browser over about a week)
+- **Build-Up Score** *(Cuba)* - Still shown after the first strikes. LOW to VERY HIGH, from US ships reported near, embassy pull-outs, new US airspace limits, and support aircraft against their usual number (learned in your browser over about a week)
 - **Power Grid** *(Cuba)* - The daily power shortfall forecast, in the Internet + Power panel
 - **Threat Level** - A 0-100 activity score built from the live feeds, with a click-through breakdown; feeds that are down are left out, not counted as calm
 - **Defense & Markets** — Defense-contractor stocks, indices, VIX, gold, USD via Yahoo Finance
