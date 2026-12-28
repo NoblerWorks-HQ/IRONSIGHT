@@ -1,6 +1,6 @@
 # IRONSIGHT
 
-> Free open-source OSINT dashboard: Iran/Israel, Russia/Ukraine and Cuba. Live news, Telegram, aircraft, naval tracking, missile alerts and markets. No API keys.
+> Free open-source OSINT dashboard: Iran/Israel, Russia/Ukraine, Cuba and Mexico. Live news, Telegram, aircraft, naval tracking, missile alerts and markets. No API keys.
 
 ## Pages
 
@@ -9,6 +9,7 @@
 - [Iran / Israel theater](https://ironsight.noblerworks.com/iran-israel/): The IRONSIGHT Iran/Israel theater: live Pikud HaOref siren alerts, military aircraft, Gulf and Red Sea naval tracking, translated Telegram OSINT and markets.
 - [Russia / Ukraine theater](https://ironsight.noblerworks.com/russia-ukraine/): The IRONSIGHT Russia/Ukraine theater: live Shahed drone, cruise missile and glide-bomb tracks, oblast air-raid alerts, Black Sea naval tracking and Telegram.
 - [Cuba theater](https://ironsight.noblerworks.com/cuba/): The IRONSIGHT Cuba theater: a build-up score, US ships and aircraft near the island, embassy pull-outs, airspace limits, power shortfall and internet status.
+- [Mexico theater](https://ironsight.noblerworks.com/mexico/): The IRONSIGHT Mexico theater: a watch on possible US military action against the cartels, with a build-up score, aircraft, border airspace limits and Mexican sources.
 - [Run IRONSIGHT yourself](https://ironsight.noblerworks.com/self-hosting/): Self-host the IRONSIGHT OSINT dashboard in one command with Docker, or run it with Node.js 24. No API keys or environment variables needed.
 
 ## Links

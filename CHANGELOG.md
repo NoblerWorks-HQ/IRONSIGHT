@@ -4,6 +4,8 @@ Notable user-visible changes. Newest first.
 
 ## 2026-12-28
 
+- **New theater: Mexico, marked WATCH**, for possible US military action against the cartels. A fourth THEATER button covers it: US military aircraft over northern Mexico and the border, US airspace limits along the border, embassy headlines, internet status, satellite heat, prediction markets, and news and Telegram from Mexican outlets (Spanish translated). Strike pins are for US or joint strikes only, not the cartels' own violence. Mexico has no public siren feed, and its alert panel says so.
+- **"Rejects any US strike" is no longer read as a strike**, in Mexico and Cuba alike.
 - **Cuba is now an active theater, not WATCH**, after the US strikes on Havana overnight. Its build-up score stays beside the threat level, since further strikes were threatened. Attack headlines leave the What Changed line, as in the other wars; talk of a strike ("may strike again") still does not count as a strike.
 
 ## 2026-12-27

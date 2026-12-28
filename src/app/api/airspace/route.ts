@@ -12,7 +12,7 @@ const CACHE_MS = 10 * 60_000;
 let cache: { at: number; list: FaaTfr[] } | null = null;
 
 export async function GET(req: Request) {
-  const { airspaceFacilities } = getConflictFromRequest(req).server;
+  const { airspaceFacilities, airspaceAbout } = getConflictFromRequest(req).server;
   if (!airspaceFacilities) return NextResponse.json({ error: 'No airspace source for this theater' }, { status: 404 });
   try {
     if (!cache || Date.now() - cache.at > CACHE_MS) {
@@ -24,7 +24,7 @@ export async function GET(req: Request) {
       cache = { at: Date.now(), list };
     }
     const data: AirspaceData = {
-      restrictions: parseRestrictions(cache.list, airspaceFacilities),
+      restrictions: parseRestrictions(cache.list, airspaceFacilities, airspaceAbout),
       source: 'FAA temporary flight restrictions',
       updated: new Date(cache.at).toISOString(),
     };

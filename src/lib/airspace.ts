@@ -11,8 +11,10 @@ export interface FaaTfr {
   creation_date: string; // MM/DD/YYYY
 }
 
-export function parseRestrictions(list: FaaTfr[], facilities: string[]): AirspaceRestriction[] {
-  return list.filter(t => facilities.includes(t.facility)).flatMap(t => {
+// `about`, when set, must match the type or description: a centre such as Los
+// Angeles also covers places far from the theater (a Pasadena parade).
+export function parseRestrictions(list: FaaTfr[], facilities: string[], about?: RegExp): AirspaceRestriction[] {
+  return list.filter(t => facilities.includes(t.facility) && (!about || about.test(`${t.type} ${t.description}`))).flatMap(t => {
     const [, month, day, year] = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(t.creation_date) ?? [];
     if (!year) return [];
     return [{

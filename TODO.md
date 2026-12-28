@@ -28,6 +28,13 @@ Ideas and public sources only: koala73/worldmonitor is AGPL-3.0 and this repo is
 - [ ] 2027-01-04 Read a week of Cuba strike pins and headlines: does `PRE_CONFLICT_NOISE` drop real follow-up strikes? Loosen it in `src/lib/headlines.ts` if so.
 - [x] 2026-12-27 `site/cuba/` page, sitemap, llms.txt.
 
+## Mexico theater (2026-12-28)
+
+- [x] 2026-12-28 Fourth theater, WATCH: config, `strikeAbout` (strikes elsewhere left out), `airspaceAbout` (border limits only), site page `site/mexico/`; every route checked live (PortWatch was down for all theaters).
+- [ ] 2027-01-11 Read two weeks of Mexico news, Telegram and strike pins: are the filters (`newsRelevanceKeywords`, `strikeAbout`) too tight or too loose?
+- [ ] No US ship is reported near Mexico; add any a report places in the Gulf or Eastern Pacific to `ships` in `src/lib/conflicts/mexico.ts`, with date and link.
+- [ ] If a US strike in Mexico is confirmed, set its `status` to `'war'` (with `buildUp: true` if more are threatened), as done for Cuba.
+
 ## Satellite imagery layer (2026-12-21)
 
 - [x] 2026-12-21 🛰 SAT map layer: NASA GIBS daily true colour (VIIRS NOAA-21), off by default, saved choice, date control, black/404 days flagged (`src/lib/gibs.ts`).

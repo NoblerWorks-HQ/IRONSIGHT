@@ -31,11 +31,12 @@ If you want something like IRONSIGHT built for your domain, [get in touch](https
 
 Real-time OSINT command center for monitoring active conflicts. A single dashboard that aggregates open-source intelligence from news, Telegram, military tracking, financial markets, satellite thermal data, and live air-threat feeds.
 
-**Two wars and a ceasefire, one dashboard.** A toggle in the header flips the entire dashboard between:
+**Two wars, a ceasefire and a watch, one dashboard.** A toggle in the header flips the entire dashboard between:
 
 - **Iran / Israel** *(ceasefire)* — the Middle East theater (default). Marked CEASEFIRE after the US-Iran ceasefire; strikes in the wider region continue
 - **Russia / Ukraine** — the Eastern Europe theater
 - **Cuba** — the Caribbean theater: the US military build-up around the island and, since the US strikes on Havana on 2026-12-28, the conflict. It keeps its build-up score, as further strikes were threatened
+- **Mexico** *(watch)* — possible US military action against the cartels (added 2026-12-28). Marked WATCH: threatened, not reported. Strike pins are for US or joint strikes only, not the cartels' own violence
 
 Every panel, map layer, and data feed re-points to the selected conflict. Your choice is remembered across reloads.
 
@@ -45,22 +46,22 @@ Built with Next.js, TypeScript, Tailwind CSS, and Leaflet. **No API keys require
 
 ## Features
 
-- **Conflict Toggle** — Switch the whole dashboard between the Iran/Israel, Russia/Ukraine and Cuba theaters; selection persists in the browser
+- **Conflict Toggle** — Switch the whole dashboard between the Iran/Israel, Russia/Ukraine, Cuba and Mexico theaters; selection persists in the browser
 - **Themes** - Seven accent presets (Mono default, Cyan, Amber, NVG, Red, Violet, Ice) and a light / dark mode on neutral black / white surfaces, from the header beside the theater toggle; alert red, ok green and warning amber keep their meaning in every theme
 - **Live Intel Feed** — Per-theater RSS news aggregation with relevance filtering and sports/entertainment noise removal
 - **Telegram OSINT** — Public Telegram channels scraped in real time with auto-translation (Hebrew/Arabic/Farsi, Ukrainian/Russian Cyrillic and Spanish)
 - **Theater Map** — Interactive Leaflet map with military aircraft, naval vessels, strike markers from news and Telegram, missile trajectory arcs, range rings and a distance-measurement tool, over land and borders drawn from bundled Natural Earth data (no tile server), with optional NASA daily satellite imagery
 - **Live Drone / Missile Tracker** *(Russia/Ukraine)* — Real-time Shahed drone, cruise/ballistic missile, and glide-bomb (KAB) tracks with heading, movement trails, and confidence, rendered on the map and listed in the alert panel
-- **Air-Raid Alert Status** — Israeli Home Front Command (Pikud HaOref) sirens for the Middle East, and Ukrainian oblast air-raid alerts for Eastern Europe, with audio notifications and on-map sirens/arcs. Cuba has no public siren feed, and the panel says so instead of "all clear"
+- **Air-Raid Alert Status** — Israeli Home Front Command (Pikud HaOref) sirens for the Middle East, and Ukrainian oblast air-raid alerts for Eastern Europe, with audio notifications and on-map sirens/arcs. Cuba and Mexico have no public siren feed, and the panel says so instead of "all clear"
 - **Conflict Monitor** - Categorized events (strike, defense, military, diplomatic, nuclear, drone, report) with per-theater location tagging
 - **Missile / Strike Tracker** — Weapon-type classification and severity scoring
 - **Regional Threat Monitor** — Per-country threat levels across the theater's neighbors
 - **Military Airspace** — Live military aircraft tracking via adsb.lol, region-filtered per theater
 - **Naval Tracker** - US Navy ships kept current from the weekly USNI fleet report, plus a curated list of other vessels. Not a live AIS feed; each shows the date of its report, or says the date is unknown
-- **Shipping Lanes** - Daily ship counts through Hormuz, Bab el-Mandeb and Suez, Bosporus and Kerch, or the Yucatan Channel and Windward Passage, against the same week last year
+- **Shipping Lanes** - Daily ship counts through Hormuz, Bab el-Mandeb and Suez, Bosporus and Kerch, or the Yucatan Channel and Windward Passage (Mexico: Yucatan Channel), against the same week last year
 - **Internet Status** - Country-level internet outages, from active probing and BGP routing
-- **What Changed** - One line under the header: ships arriving or leaving, embassy pull-outs, internet changes and, for Cuba, attack headlines, power shortfall and new US airspace limits
-- **Build-Up Score** *(Cuba)* - Still shown after the first strikes. LOW to VERY HIGH, from US ships reported near, embassy pull-outs, new US airspace limits, and support aircraft against their usual number (learned in your browser over about a week)
+- **What Changed** - One line under the header: ships arriving or leaving, embassy pull-outs, internet changes, new US airspace limits (Cuba, Mexico), Cuba's power shortfall and, for a watch theater (Mexico), attack headlines
+- **Build-Up Score** *(Cuba, Mexico)* - Kept for Cuba after the first strikes. LOW to VERY HIGH, from US ships reported near, embassy pull-outs, new US airspace limits, and support aircraft against their usual number (learned in your browser over about a week)
 - **Power Grid** *(Cuba)* - The daily power shortfall forecast, in the Internet + Power panel
 - **Threat Level** - A 0-100 activity score built from the live feeds, with a click-through breakdown; feeds that are down are left out, not counted as calm
 - **Defense & Markets** — Defense-contractor stocks, indices, VIX, gold, USD via Yahoo Finance
@@ -94,7 +95,7 @@ Full feature list and the API route table: [docs/FEATURES.md](docs/FEATURES.md).
 | IMF PortWatch | Daily chokepoint ship transits | International Monetary Fund | Free, no key |
 | IODA | Country internet outages | Georgia Tech | Free, no key |
 | USNI News | Weekly US Navy fleet report (public RSS feed) | U.S. Naval Institute | Free, no key |
-| FAA | US temporary flight restrictions near Cuba | Federal Aviation Administration | Free, no key |
+| FAA | US temporary flight restrictions near Cuba and along the Mexican border | Federal Aviation Administration | Free, no key |
 | Cubadebate | Cuba's daily power shortfall forecast (state source) | Unión Eléctrica via Telegram | Free, no key |
 | adsb.lol | Military aircraft ADS-B tracking | Community ADS-B network | Free, no key |
 | Tzeva Adom | Israeli missile/rocket/drone alerts | Community mirror of Pikud HaOref | Free, no key |
@@ -132,9 +133,15 @@ BBC Europe, New York Times Europe, Al Jazeera, Reuters World, Fox News World, Wa
 BBC Latin America, New York Times Americas, Al Jazeera, The Guardian (Cuba), Fox News World, Wall Street Journal, Havana Times, 14ymedio, CubaNet, Diario de Cuba, OnCuba, Cuban News Agency (state), USNI News, Breaking Defense, Military Times, War on the Rocks, U.S. DoD, and Cuba-scoped Google News searches.
 </details>
 
+<details>
+<summary><strong>Mexico theater</strong></summary>
+
+BBC Latin America, New York Times Americas, The Guardian (Mexico), Fox News World, Wall Street Journal, Mexico News Daily, Borderland Beat, Border Report, InSight Crime, El Universal, La Jornada, Infobae (Mexico), USNI News, Breaking Defense, Military Times, War on the Rocks, U.S. DoD, and Mexico-scoped Google News searches.
+</details>
+
 ### Telegram Channels
 
-Public channels only, read from Telegram's public preview pages (`t.me/s/<channel>`). Posts older than 7 days are left out, and the panel shows how many channels are active or unreachable. All three sets were last checked in December 2026.
+Public channels only, read from Telegram's public preview pages (`t.me/s/<channel>`). Posts older than 7 days are left out, and the panel shows how many channels are active or unreachable. All four sets were last checked in December 2026.
 
 <details>
 <summary><strong>Iran / Israel theater</strong></summary>
@@ -162,6 +169,12 @@ IDF Official, Rocket Alert, Abu Ali Express, OSINT Defender, Warfare Analysis, R
 <summary><strong>Cuba theater</strong></summary>
 
 **State:** Cuban Presidency, Cubadebate, Granma. **Other outlets:** CiberCuba, Directorio Cubano, Cuba Bajo Lupa, Periódico Cubano, OnCuba, Cuba Noticias 360, Martí Noticias (US-funded). **OSINT:** OSINT Defender.
+</details>
+
+<details>
+<summary><strong>Mexico theater</strong></summary>
+
+**Mexican outlets:** El Universal, Animal Político, SinEmbargo, La Razón, Latinus. **OSINT:** OSINT Defender.
 </details>
 
 ### Polling Intervals

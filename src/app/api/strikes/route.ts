@@ -34,6 +34,7 @@ export async function GET(req: Request) {
         if (dashIdx > 0) title = title.substring(0, dashIdx);
 
         const t = title.toLowerCase();
+        if (server.strikeAbout && !server.strikeAbout.test(t)) continue;
         const claim = stripPhrases(t, client.headlineNoise);
         let category = 'REPORT';
         let severity: 'low' | 'medium' | 'high' | 'critical' = 'low';

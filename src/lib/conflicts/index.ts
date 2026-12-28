@@ -5,6 +5,7 @@ import type { ConflictConfig, ConflictKey } from './types';
 import { iranIsrael } from './iran-israel';
 import { russiaUkraine } from './russia-ukraine';
 import { cuba } from './cuba';
+import { mexico } from './mexico';
 
 export * from './types';
 
@@ -12,6 +13,7 @@ export const CONFLICTS: Record<ConflictKey, ConflictConfig> = {
   'iran-israel': iranIsrael,
   'russia-ukraine': russiaUkraine,
   cuba,
+  mexico,
 };
 
 export const DEFAULT_CONFLICT: ConflictKey = 'iran-israel';

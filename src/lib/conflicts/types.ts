@@ -10,7 +10,7 @@
 
 import type { FleetArea } from '../fleet';
 
-export type ConflictKey = 'iran-israel' | 'russia-ukraine' | 'cuba';
+export type ConflictKey = 'iran-israel' | 'russia-ukraine' | 'cuba' | 'mexico';
 
 export interface MapCity {
   name: string;
@@ -166,6 +166,9 @@ export interface ClientConfig {
 export interface ServerConfig {
   // strikes route
   strikeQueries: string[];
+  // A strike headline must match this to count (Google News search is loose and
+  // returns strikes elsewhere). Unset = every result counts.
+  strikeAbout?: RegExp;
   countryAttribution: { match: string[]; country: string }[];
   defaultCountry: string;
 
@@ -208,6 +211,8 @@ export interface ServerConfig {
   gridChannel?: string;
   // airspace route: FAA air traffic centres to list (ZMA = Miami, ZSU = San Juan)
   airspaceFacilities?: string[];
+  // Only restrictions whose type or place matches (unset = all in those centres)
+  airspaceAbout?: RegExp;
 
   // chokepoints route: IMF PortWatch ids to compare with last year
   chokepoints: { id: string; name: string }[];
