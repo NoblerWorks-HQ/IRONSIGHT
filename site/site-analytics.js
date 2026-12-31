@@ -11,7 +11,7 @@
 (function () {
   "use strict";
   var MEASUREMENT_ID = "G-K9G8T8XMYR";
-  var HOSTS = ["cloud", "data", "ai", "security", "forbidden", "wargames", "ironsight"];
+  var HOSTS = ["cloud", "data", "ai", "security", "forbidden", "wargames", "ironsight", "travel"];
   var KEY = "nw-analytics-consent";
   var POLICY = "https://noblerworks.com/cookie-policy/";
 
