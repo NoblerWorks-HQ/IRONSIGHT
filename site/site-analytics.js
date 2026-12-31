@@ -96,7 +96,7 @@
     banner.setAttribute("aria-label", "Cookie choice");
     var p = document.createElement("p");
     p.appendChild(document.createTextNode(
-      "Can we count your visit? If you accept, Google Analytics sets cookies and records the pages you view, " +
+      "Can we count your visit? If you accept, Google Analytics sets cookies and records the pages you view, links to other sites you click, files you download, " +
       "how you got here, your approximate location and your browser type. No ads. " +
       "If you decline, nothing is sent to Google Analytics. "));
     var a = document.createElement("a");
