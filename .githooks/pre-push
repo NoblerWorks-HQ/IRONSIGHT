@@ -33,12 +33,23 @@ command -v node >/dev/null 2>&1 || {
 # A push that only deletes refs has nothing to gate by ref; keep the old behaviour of
 # one gate run with no arguments.
 [ "${#refs[@]}" -eq 0 ] && refs=("||")
+
+# Secrets + known-bad packages in the commits being pushed (2026-12-31). One shared copy in
+# engineering-standards, never stamped; before the gate because the gate skips docs-only pushes.
+# A machine without that checkout says so and goes on to the gate.
+STD="${NW_STANDARDS_DIR:-$HOME/coding/engineering-standards}"
+push_security() {
+    if [ ! -d "$STD" ]; then
+        echo "[push-security] NOT CHECKED: no engineering-standards checkout on this machine." >&2; return 0; fi
+    node "$STD/scripts/push-security.mjs" --range "$1" --sha "$2"
+}
 seen=" "
 for entry in "${refs[@]}"; do
     IFS='|' read -r range pushed rref <<<"$entry"
     if [ -n "$pushed" ]; then
         case "$seen" in *" $pushed "*) continue ;; esac
         seen="$seen$pushed "
+        push_security "$range" "$pushed" || exit $?
     fi
     node "$ROOT/scripts/check-ci-local.mjs" "$range" "$pushed" "$rref" || exit $?
 done
