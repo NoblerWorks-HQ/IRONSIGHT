@@ -9,6 +9,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7  # let a release age a week first; security updates skip this
     open-pull-requests-limit: 5
     commit-message:
       prefix: ci
@@ -22,6 +24,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7  # let a release age a week first; security updates skip this
     open-pull-requests-limit: 5
     commit-message:
       prefix: deps
